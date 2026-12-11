@@ -1,61 +1,28 @@
-# Venciditos — versión local para Android
+# Venciditos 2.0 — actualización de la aplicación local
 
-Esta versión está pensada para que **cada celular lleve su propio inventario mensual** y genere su propio archivo Excel. No utiliza servidor, no requiere cuenta y no tiene mensualidades.
+Sin servidor de base de datos, sin cuenta de usuario ni sincronización entre teléfonos. Cada Android guarda sus propios datos en IndexedDB. La aplicación se sirve como PWA desde el mismo alojamiento estático HTTPS.
 
-## Incluye
+## Actualizar desde la versión 1
 
-- Aplicación web instalable (PWA) para Android.
-- Almacenamiento local en el navegador mediante IndexedDB.
-- Un inventario mensual con contadores separados de vencidos y rotos.
-- Catálogo editable: marca, producto, gramaje y conversión por paquete/caja.
-- Acumulación automática en unidades individuales.
-- Identificación del responsable de cada movimiento.
-- Resumen por marca, producto y gramaje.
-- Exportación Excel `.xls` con dos hojas: `Resumen` y `Movimientos`.
-- Copia de seguridad y restauración en JSON.
-- Caché para abrir la aplicación sin conexión después de haberla instalado/cargado correctamente.
+1. En cada teléfono, abrir Venciditos y descargar una **copia de seguridad JSON** desde Resumen y Excel. El Excel no es un respaldo restaurable.
+2. Descomprimir el ZIP. Subir todos los archivos sueltos del ZIP a la raíz del **mismo repositorio GitHub VENCIDITOS**, mediante Code → Add file → Upload files → Commit changes. No crear una carpeta ni otro repositorio. Los archivos existentes se reemplazarán; excel.js es nuevo.
+3. Comprobar que el despliegue de Pages en Actions termine correctamente. Abrir el mismo enlace de siempre. Cerrar y volver a abrir la app con Internet, y recargar si todavía muestra la versión anterior. El pie de página identifica la versión 2.0.
+4. La base de datos conserva nombre, versión y estructura de la versión 1. No borrar datos de Chrome, no desinstalar la aplicación para actualizar, y no cambiar el dominio. Verificar que el catálogo y los registros anteriores permanezcan.
 
-## Limitación importante
+## Novedades
 
-Los datos quedan guardados **solamente en el celular y navegador donde se registran**. No se sincronizan ni se mezclan entre dispositivos en esta versión. Si dos trabajadores cuentan en dos celulares, cada uno obtiene su propio Excel. Más adelante se puede añadir una función para combinar los archivos o sincronizar los movimientos.
+- Contadores directos +1, +5, +10 de **unidades individuales**, con la condición y producto seleccionados. Los botones 1, 5, 10 y 20 del formulario preparan la cantidad sin registrarla. Paquetes y cajas se convierten en unidades; el formulario muestra la conversión antes de guardar.
+- Deshacer último registro del mes previa confirmación; los movimientos eliminados no se conservan como auditoría.
+- Conteo por voz o texto: abrir el panel, pulsar Dictar conteo o escribir, revisar el producto, gramaje, cantidad, presentación y condición, y pulsar Registrar conteo. Un comando por vez, nombre completo tal como aparece en el catálogo. Ejemplos: `5 Lays clásicas de 39 gramos vencidas`, `dos paquetes de Lays clásicas de treinta y nueve gramos vencidas`. Los ejemplos son ficticios. El navegador puede enviar audio a su servicio de voz y requerir Internet; no se graba audio en Venciditos. Si falla, usar el teclado o el registro manual.
+- Excel nativo .xlsx, hojas Resumen y Movimientos, encabezados, filtros, columnas ajustadas, totales y fórmulas. El detalle incluye identificadores de movimientos y dispositivo para facilitar una consolidación futura, no implementada aún.
+- Importación de catálogo: Productos → Descargar plantilla .xlsx. Completar la primera hoja con Marca, Producto, Gramaje, Unidades por paquete y Paquetes por caja. Eliminar la fila de ejemplo. Se aceptan .xlsx y .csv UTF-8 con coma o punto y coma. Máximo 5000 filas de productos y 10 MB. Los duplicados y filas inválidas se omiten, con confirmación del usuario. Si no se conocen las conversiones se usa 1; contar solo por unidad hasta verificarlas. No se sobrescriben los productos existentes. No se importan inventarios con esta función.
+- Prevención de duplicados por marca, producto y gramaje normalizados; no reconoce automáticamente sinónimos comerciales. Si un producto tiene movimientos, no se permite cambiar su identidad a otra presentación.
+- Resumen de tarjetas sin desplazamiento lateral en móvil, y caché offline renovada. No hay dependencias externas para registro manual ni generación de Excel.
 
-No borres los datos del sitio ni los datos de Chrome sin antes descargar una copia de seguridad. La exportación Excel es un informe; la copia JSON es la que permite restaurar los datos completos.
+## Pruebas recomendadas
 
-## Publicación gratuita para instalar en Android
+Usar un mes de prueba y catálogo ficticio. Registrar 5 unidades vencidas, 10 unidades vencidas y 2 paquetes vencidos de 10 unidades; después 8 unidades rotas y una caja rota de 50 unidades. Resultado: 35 vencidos, 58 rotos, 93 total. Comprobar el Excel, el botón Deshacer, el dictado real en Android, la importación de un Excel real y la apertura y registro manual en modo avión después de que se haya cargado la nueva versión. Hacer una copia de seguridad antes del inventario oficial.
 
-Para instalar una PWA desde Chrome se necesita servirla por HTTPS. Una opción gratuita es GitHub Pages:
+## Verificación del desarrollo
 
-1. Crea una cuenta en GitHub.
-2. Crea un repositorio público, por ejemplo `venciditos`.
-3. Sube todos los archivos de esta carpeta a la raíz del repositorio.
-4. En el repositorio entra a **Settings → Pages**.
-5. En **Build and deployment**, selecciona **Deploy from a branch**.
-6. Selecciona la rama `main` y la carpeta `/ (root)`, y guarda.
-7. Espera a que GitHub Pages publique el sitio. Te mostrará una dirección HTTPS.
-8. Abre esa dirección desde Chrome en Android.
-9. En el menú de Chrome, elige **Instalar aplicación** o **Agregar a pantalla principal**.
-10. Abre Venciditos desde el ícono y comienza a registrar.
-
-GitHub Pages aloja los archivos de la aplicación; no recibe ni almacena los inventarios. Los datos de conteo permanecen localmente en cada teléfono.
-
-## Uso inicial
-
-1. Entra en **Productos** y agrega las marcas, nombres y gramajes reales.
-2. Configura las unidades por paquete y paquetes por caja. Si no conoces la conversión, deja `1` y cuenta por unidad hasta verificarla.
-3. En **Contar**, elige el mes, escribe el responsable y selecciona el producto.
-4. Selecciona **Vencidos** o **Rotos**, cantidad y presentación.
-5. Pulsa **Registrar conteo**. La aplicación acumula las cantidades automáticamente.
-6. En **Resumen y Excel**, revisa los totales y descarga el informe.
-
-## Recomendaciones antes del inventario oficial
-
-- Haz una prueba con productos ficticios.
-- Comprueba una conversión conocida, por ejemplo 2 paquetes × 10 unidades = 20 unidades.
-- Descarga y abre el Excel para verificar las dos hojas.
-- Descarga una copia JSON de respaldo.
-- Prueba el modo avión después de haber abierto la app al menos una vez.
-- No cuentes productos reales hasta que el almacén valide el catálogo y las conversiones.
-
-## Privacidad y límites
-
-No hay usuarios/contraseñas ni sincronización en esta versión: el responsable se escribe en cada celular. Cualquier persona que tenga acceso al teléfono y abra la aplicación podrá ver los datos de ese dispositivo. Protege el teléfono con el bloqueo de pantalla habitual.
+Se verificó con Node.js la lógica de agregación, normalización de duplicados, interpretación de comandos escritos, CSV y generación de un .xlsx con 35/58/93 y fórmulas. Se validó la estructura ZIP/XML. No se pudo ejecutar una prueba de navegador completa en el entorno de desarrollo por una restricción de navegación; no se ha probado el micrófono real, la importación .xlsx en Android, la actualización del caché ni el uso offline en un celular real.

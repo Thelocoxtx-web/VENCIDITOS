@@ -23,8 +23,8 @@
     <section class="intro">
       <div>
         <p class="eyebrow">ALMACÉN DE SNACKS</p>
-        <h1>Tu inventario, sin papel.</h1>
-        <p class="muted">Un inventario mensual con contadores separados para vencidos y rotos.</p>
+        <h1>Inventario mensual</h1>
+        <p class="muted"></p>
       </div>
     </section>
 
@@ -55,7 +55,13 @@
       <div class="section-heading">
         <div><p class="eyebrow">REGISTRO ACUMULATIVO</p><h2>Agregar conteo</h2></div>
       </div>
-      <div class="panel form-panel">
+      <details class="panel voice-panel"><summary>🎙 Conteo por voz o texto</summary>
+        <button id="voiceBtn" class="btn voice" type="button">🎙 Dictar conteo</button>
+        <label class="field"><span>Comando de voz o texto</span><input id="voiceText" placeholder="Ej. 5 Lays clásicas de 39 gramos vencidas"></label>
+        <button id="parseVoiceBtn" class="btn secondary full" type="button">Interpretar y revisar</button>
+        <p id="voiceStatus" class="hint" aria-live="polite">El micrófono puede requerir Internet. Ningún dictado se guarda sin confirmación.</p>
+      </details>
+      <div class="panel form-panel" id="countForm">
         <label class="field">
           <span>Buscar producto</span>
           <input id="productSearch" type="search" placeholder="Escribe marca, nombre o gramaje">
@@ -88,12 +94,11 @@
             </select>
           </label>
         </div>
-        <div class="quick-buttons">
-          <button type="button" data-add-qty="1">+1</button>
-          <button type="button" data-add-qty="5">+5</button>
-          <button type="button" data-add-qty="10">+10</button>
-        </div>
+        <div class="quick-buttons"><button type="button" data-add-qty="1">1</button><button type="button" data-add-qty="5">5</button><button type="button" data-add-qty="10">10</button><button type="button" data-add-qty="20">20</button></div>
+        <p id="conversionPreview" class="conversion" aria-live="polite"></p>
         <button id="addMovementBtn" class="btn primary full" type="button">Registrar conteo</button>
+        <div class="fast-count"><span>Registro directo · bolsitas individuales</span><div class="quick-buttons"><button type="button" data-direct="1">+1</button><button type="button" data-direct="5">+5</button><button type="button" data-direct="10">+10</button></div></div>
+        <button id="undoBtn" class="btn secondary full" type="button">↶ Deshacer último registro</button>
         <p class="hint">La cantidad se convierte automáticamente a unidades individuales según la configuración del producto.</p>
       </div>
 
@@ -126,6 +131,7 @@
           </div>
         </form>
       </div>
+      <div class="panel import-panel"><h3>Importar catálogo desde Excel</h3><p class="hint">Primera hoja con columnas Marca, Producto, Gramaje, Unidades por paquete, Paquetes por caja. No se sobrescriben productos existentes.</p><button id="templateBtn" type="button" class="btn secondary full">↓ Descargar plantilla .xlsx</button><label class="btn secondary full file-label">Seleccionar archivo .xlsx o .csv<input id="catalogFile" type="file" accept=".xlsx,.csv"></label><p id="importStatus" class="hint" aria-live="polite"></p></div>
       <div class="section-heading"><div><p class="eyebrow">LISTA</p><h2>Catálogo registrado</h2></div><span id="productCount" class="count-pill">0 productos</span></div>
       <div id="productList" class="product-list"></div>
     </section>
@@ -136,7 +142,7 @@
         <div class="report-total-row"><span>Total vencidos</span><strong id="reportExpired">0</strong></div>
         <div class="report-total-row"><span>Total rotos</span><strong id="reportBroken">0</strong></div>
         <div class="report-total-row grand"><span>Total general</span><strong id="reportAll">0</strong></div>
-        <div class="table-wrap">
+        <div id="mobileSummary" class="mobile-summary"></div><div class="table-wrap">
           <table>
             <thead><tr><th>Marca / producto</th><th>Gramaje</th><th>Vencidos</th><th>Rotos</th><th>Total</th></tr></thead>
             <tbody id="summaryBody"><tr><td colspan="5" class="empty-cell">Sin registros todavía.</td></tr></tbody>
@@ -155,10 +161,11 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta primera versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Primera versión local</footer>
+    <footer class="footer">Venciditos · Versión 2.0 · Local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./excel.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
