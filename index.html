@@ -7,7 +7,7 @@
   <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles-21.css">
   <title>Venciditos | Inventario de mermas</title>
 </head>
 <body>
@@ -28,7 +28,7 @@
       </div>
     </section>
 
-    <section class="inventory-bar panel">
+    <details class="panel inventory-settings"><summary>Mes y responsable <span id="inventoryCaption"></span></summary><section class="inventory-bar">
       <label class="field compact">
         <span>Mes del inventario</span>
         <input id="monthInput" type="month">
@@ -37,7 +37,7 @@
         <span>Responsable del conteo</span>
         <input id="workerInput" type="text" maxlength="70" placeholder="Nombre del trabajador">
       </label>
-    </section>
+    </section></details>
 
     <section class="stats" aria-live="polite">
       <article class="stat stat-expired"><span>Vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
@@ -52,63 +52,40 @@
     </nav>
 
     <section id="countView" class="view active">
-      <div class="section-heading">
-        <div><p class="eyebrow">REGISTRO ACUMULATIVO</p><h2>Agregar conteo</h2></div>
-      </div>
-      <details class="panel voice-panel"><summary>🎙 Conteo por voz o texto</summary>
-        <button id="voiceBtn" class="btn voice" type="button">🎙 Dictar conteo</button>
-        <label class="field"><span>Comando de voz o texto</span><input id="voiceText" placeholder="Ej. 5 Lays clásicas de 39 gramos vencidas"></label>
-        <button id="parseVoiceBtn" class="btn secondary full" type="button">Interpretar y revisar</button>
-        <p id="voiceStatus" class="hint" aria-live="polite">El micrófono puede requerir Internet. Ningún dictado se guarda sin confirmación.</p>
-      </details>
-      <div class="panel form-panel" id="countForm">
-        <label class="field">
-          <span>Buscar producto</span>
-          <input id="productSearch" type="search" placeholder="Escribe marca, nombre o gramaje">
-        </label>
-        <label class="field">
-          <span>Producto</span>
-          <select id="productSelect"><option value="">Primero agrega productos al catálogo</option></select>
-        </label>
-        <div class="selected-product" id="selectedProductInfo">Selecciona un producto para ver sus presentaciones.</div>
-
-        <div class="field">
-          <span>¿Qué estás contando?</span>
-          <div class="condition-toggle">
-            <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">⌛ Vencidos</button>
-            <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">◇ Rotos</button>
-          </div>
+      <div class="panel form-panel count-simple" id="countForm">
+        <div class="condition-toggle">
+          <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">Vencidos</button>
+          <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">Rotos</button>
         </div>
-
-        <div class="count-row">
-          <label class="field grow">
-            <span>Cantidad</span>
-            <input id="quantityInput" type="number" inputmode="numeric" min="1" step="1" value="1">
-          </label>
-          <label class="field grow">
-            <span>Presentación</span>
-            <select id="presentationSelect">
-              <option value="unit">Unidad</option>
-              <option value="pack">Paquete</option>
-              <option value="case">Caja</option>
-            </select>
-          </label>
+        <label class="field search-field"><span>Buscar producto</span><input id="productSearch" type="search" placeholder="Código, nombre o gramaje" autocomplete="off"></label>
+        <div class="search-actions"><button id="voiceBtn" class="btn voice" type="button">🎙 Dictar</button><button id="scanBtn" class="btn secondary" type="button">▣ Escanear</button></div>
+        <details id="voicePanel" class="subdetails"><summary>Comando por voz o texto</summary>
+          <label class="field"><span>Comando</span><input id="voiceText" placeholder="5 Likes clásicas de 39 g"></label>
+          <button id="parseVoiceBtn" class="btn secondary full" type="button">Interpretar y revisar</button>
+          <p id="voiceStatus" class="hint" aria-live="polite">Revisa antes de registrar. El micrófono puede requerir Internet.</p>
+        </details>
+        <div id="scanPanel" class="hidden"><video id="scanVideo" playsinline muted></video><button id="stopScanBtn" class="btn secondary full" type="button">Cerrar cámara</button><p id="scanStatus" class="hint"></p></div>
+        <label class="field"><span>Producto encontrado</span><select id="productSelect"><option value="">Selecciona un producto</option></select></label>
+        <div class="counter-card" id="counterCard">
+          <div id="counterName" class="counter-name">Selecciona un producto</div>
+          <div id="counterMeta" class="counter-meta"></div>
+          <div id="counterValue" class="counter-value" aria-live="polite">0</div>
+          <div id="counterCondition" class="counter-label">Unidades vencidas</div>
+          <div class="counter-controls"><button type="button" data-direct="-1" aria-label="Restar una unidad">−1</button><button type="button" data-direct="1" class="plus-main" aria-label="Sumar una unidad">+1</button></div>
+          <div class="quick-buttons"><button type="button" data-direct="5">+5</button><button type="button" data-direct="10">+10</button><button id="openAdvanced" type="button">Cantidad / caja</button></div>
         </div>
-        <div class="quick-buttons"><button type="button" data-add-qty="1">1</button><button type="button" data-add-qty="5">5</button><button type="button" data-add-qty="10">10</button><button type="button" data-add-qty="20">20</button></div>
-        <p id="conversionPreview" class="conversion" aria-live="polite"></p>
-        <button id="addMovementBtn" class="btn primary full" type="button">Registrar conteo</button>
-        <div class="fast-count"><span>Registro directo · bolsitas individuales</span><div class="quick-buttons"><button type="button" data-direct="1">+1</button><button type="button" data-direct="5">+5</button><button type="button" data-direct="10">+10</button></div></div>
+        <details id="advancedPanel" class="subdetails"><summary>Cantidad manual, paquetes y cajas</summary>
+          <div class="selected-product" id="selectedProductInfo"></div>
+          <div class="count-row"><label class="field grow"><span>Cantidad</span><input id="quantityInput" type="number" inputmode="numeric" min="1" step="1" value="1"></label><label class="field grow"><span>Presentación</span><select id="presentationSelect"><option value="unit">Unidad</option><option value="pack">Paquete</option><option value="case">Caja</option></select></label></div>
+          <p id="conversionPreview" class="conversion" aria-live="polite"></p>
+          <button id="addMovementBtn" class="btn primary full" type="button">Registrar cantidad</button>
+        </details>
         <button id="undoBtn" class="btn secondary full" type="button">↶ Deshacer último registro</button>
-        <p class="hint">La cantidad se convierte automáticamente a unidades individuales según la configuración del producto.</p>
+        <p id="saveStatus" class="hint" role="status">Cada toque suma o resta una bolsita y se guarda en este celular.</p>
       </div>
-
-      <div class="section-heading recent-heading">
-        <div><p class="eyebrow">ACTIVIDAD</p><h2>Últimos registros</h2></div>
-        <span id="movementCount" class="count-pill">0 registros</span>
-      </div>
-      <div id="recentMovements" class="movement-list panel">
-        <p class="empty">Todavía no hay registros en este mes.</p>
-      </div>
+      <div class="section-heading"><div><h2>Productos recientes</h2><p class="hint">Suma directamente sin volver a buscar.</p></div></div>
+      <div id="recentProducts" class="recent-products"></div>
+      <details class="panel history-panel"><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div id="recentMovements" class="movement-list"></div></details>
     </section>
 
     <section id="productsView" class="view">
@@ -117,7 +94,7 @@
         <h3 id="productFormTitle">Agregar producto</h3>
         <form id="productForm">
           <input id="editProductId" type="hidden">
-          <label class="field"><span>Marca</span><input id="brandInput" required maxlength="60" placeholder="Ej. Lays"></label>
+          <div class="count-row"><label class="field grow"><span>Código interno (opcional)</span><input id="codeInput" maxlength="50" placeholder="Ej. 00125"></label><label class="field grow"><span>Código de barras (opcional)</span><input id="barcodeInput" maxlength="50" inputmode="numeric"></label></div><label class="field"><span>Marca</span><input id="brandInput" required maxlength="60" placeholder="Ej. Lays"></label>
           <label class="field"><span>Nombre del producto</span><input id="nameInput" required maxlength="90" placeholder="Ej. Clásicas"></label>
           <label class="field"><span>Gramaje / presentación</span><input id="grammageInput" required maxlength="30" placeholder="Ej. 38 g"></label>
           <div class="count-row">
@@ -131,7 +108,8 @@
           </div>
         </form>
       </div>
-      <div class="panel import-panel"><h3>Importar catálogo desde Excel</h3><p class="hint">Primera hoja con columnas Marca, Producto, Gramaje, Unidades por paquete, Paquetes por caja. No se sobrescriben productos existentes.</p><button id="templateBtn" type="button" class="btn secondary full">↓ Descargar plantilla .xlsx</button><label class="btn secondary full file-label">Seleccionar archivo .xlsx o .csv<input id="catalogFile" type="file" accept=".xlsx,.csv"></label><p id="importStatus" class="hint" aria-live="polite"></p></div>
+      <div class="panel import-panel"><h3>Importar catálogo desde Excel</h3><p class="hint">Primera hoja con columnas Marca, Producto, Gramaje, Unidades por paquete, Paquetes por caja, Código interno y Código de barras (opcionales). No se sobrescriben productos existentes.</p><button id="templateBtn" type="button" class="btn secondary full">↓ Descargar plantilla .xlsx</button><label class="btn secondary full file-label">Seleccionar archivo .xlsx o .csv<input id="catalogFile" type="file" accept=".xlsx,.csv"></label><p id="importStatus" class="hint" aria-live="polite"></p></div>
+      <details class="panel alias-panel"><summary>Diccionario de voz</summary><p class="hint">Añade cómo escribe el micrófono una marca y su equivalencia correcta.</p><form id="aliasForm"><div class="count-row"><label class="field grow"><span>Texto reconocido</span><input id="aliasInput" required maxlength="60" placeholder="Ej. liques"></label><label class="field grow"><span>Marca correcta</span><input id="aliasTarget" required maxlength="60" placeholder="Ej. Lay's"></label></div><button class="btn secondary full" type="submit">Guardar equivalencia</button></form><div id="aliasList"></div></details>
       <div class="section-heading"><div><p class="eyebrow">LISTA</p><h2>Catálogo registrado</h2></div><span id="productCount" class="count-pill">0 productos</span></div>
       <div id="productList" class="product-list"></div>
     </section>
@@ -144,8 +122,8 @@
         <div class="report-total-row grand"><span>Total general</span><strong id="reportAll">0</strong></div>
         <div id="mobileSummary" class="mobile-summary"></div><div class="table-wrap">
           <table>
-            <thead><tr><th>Marca / producto</th><th>Gramaje</th><th>Vencidos</th><th>Rotos</th><th>Total</th></tr></thead>
-            <tbody id="summaryBody"><tr><td colspan="5" class="empty-cell">Sin registros todavía.</td></tr></tbody>
+            <thead><tr><th>Código</th><th>Marca / producto</th><th>Gramaje</th><th>Vencidos</th><th>Rotos</th><th>Total</th></tr></thead>
+            <tbody id="summaryBody"><tr><td colspan="6" class="empty-cell">Sin registros todavía.</td></tr></tbody>
           </table>
         </div>
         <button id="exportExcelBtn" class="btn primary full" type="button">↓ Descargar Excel del mes</button>
@@ -158,14 +136,14 @@
         <button id="backupBtn" class="btn secondary full" type="button">Crear copia de seguridad</button>
         <label class="btn secondary full file-label">Restaurar copia de seguridad<input id="restoreInput" type="file" accept="application/json,.json"></label>
       </div>
-      <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta primera versión.</div>
+      <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 2.0 · Local</footer>
+    <footer class="footer">Venciditos · Versión 2.1 · Local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./excel.js"></script>
-  <script src="./app.js"></script>
+  <script src="./app-21.js"></script>
 </body>
 </html>
