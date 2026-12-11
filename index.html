@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14243a">
+  <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Venciditos | Inventario de mermas</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">V</div>
+      <div><strong>Venciditos</strong><small>Inventario de mermas</small></div>
+    </div>
+    <span class="local-badge"><i></i> Guardado en este celular</span>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">ALMACÉN DE SNACKS</p>
+        <h1>Tu inventario, sin papel.</h1>
+        <p class="muted">Un inventario mensual con contadores separados para vencidos y rotos.</p>
+      </div>
+    </section>
+
+    <section class="inventory-bar panel">
+      <label class="field compact">
+        <span>Mes del inventario</span>
+        <input id="monthInput" type="month">
+      </label>
+      <label class="field compact">
+        <span>Responsable del conteo</span>
+        <input id="workerInput" type="text" maxlength="70" placeholder="Nombre del trabajador">
+      </label>
+    </section>
+
+    <section class="stats" aria-live="polite">
+      <article class="stat stat-expired"><span>Vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
+      <article class="stat stat-broken"><span>Rotos</span><strong id="totalBroken">0</strong><small>unidades</small></article>
+      <article class="stat stat-total"><span>Total general</span><strong id="totalAll">0</strong><small>unidades</small></article>
+    </section>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-view="countView" type="button">Contar</button>
+      <button class="tab" data-view="productsView" type="button">Productos</button>
+      <button class="tab" data-view="reportView" type="button">Resumen y Excel</button>
+    </nav>
+
+    <section id="countView" class="view active">
+      <div class="section-heading">
+        <div><p class="eyebrow">REGISTRO ACUMULATIVO</p><h2>Agregar conteo</h2></div>
+      </div>
+      <div class="panel form-panel">
+        <label class="field">
+          <span>Buscar producto</span>
+          <input id="productSearch" type="search" placeholder="Escribe marca, nombre o gramaje">
+        </label>
+        <label class="field">
+          <span>Producto</span>
+          <select id="productSelect"><option value="">Primero agrega productos al catálogo</option></select>
+        </label>
+        <div class="selected-product" id="selectedProductInfo">Selecciona un producto para ver sus presentaciones.</div>
+
+        <div class="field">
+          <span>¿Qué estás contando?</span>
+          <div class="condition-toggle">
+            <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">⌛ Vencidos</button>
+            <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">◇ Rotos</button>
+          </div>
+        </div>
+
+        <div class="count-row">
+          <label class="field grow">
+            <span>Cantidad</span>
+            <input id="quantityInput" type="number" inputmode="numeric" min="1" step="1" value="1">
+          </label>
+          <label class="field grow">
+            <span>Presentación</span>
+            <select id="presentationSelect">
+              <option value="unit">Unidad</option>
+              <option value="pack">Paquete</option>
+              <option value="case">Caja</option>
+            </select>
+          </label>
+        </div>
+        <div class="quick-buttons">
+          <button type="button" data-add-qty="1">+1</button>
+          <button type="button" data-add-qty="5">+5</button>
+          <button type="button" data-add-qty="10">+10</button>
+        </div>
+        <button id="addMovementBtn" class="btn primary full" type="button">Registrar conteo</button>
+        <p class="hint">La cantidad se convierte automáticamente a unidades individuales según la configuración del producto.</p>
+      </div>
+
+      <div class="section-heading recent-heading">
+        <div><p class="eyebrow">ACTIVIDAD</p><h2>Últimos registros</h2></div>
+        <span id="movementCount" class="count-pill">0 registros</span>
+      </div>
+      <div id="recentMovements" class="movement-list panel">
+        <p class="empty">Todavía no hay registros en este mes.</p>
+      </div>
+    </section>
+
+    <section id="productsView" class="view">
+      <div class="section-heading"><div><p class="eyebrow">CATÁLOGO DINÁMICO</p><h2>Productos</h2></div></div>
+      <div class="panel form-panel">
+        <h3 id="productFormTitle">Agregar producto</h3>
+        <form id="productForm">
+          <input id="editProductId" type="hidden">
+          <label class="field"><span>Marca</span><input id="brandInput" required maxlength="60" placeholder="Ej. Lays"></label>
+          <label class="field"><span>Nombre del producto</span><input id="nameInput" required maxlength="90" placeholder="Ej. Clásicas"></label>
+          <label class="field"><span>Gramaje / presentación</span><input id="grammageInput" required maxlength="30" placeholder="Ej. 38 g"></label>
+          <div class="count-row">
+            <label class="field grow"><span>Unidades por paquete</span><input id="unitsPerPackInput" type="number" min="1" step="1" value="1" required></label>
+            <label class="field grow"><span>Paquetes por caja</span><input id="packsPerCaseInput" type="number" min="1" step="1" value="1" required></label>
+          </div>
+          <p class="hint">Ejemplo: si un paquete contiene 10 bolsitas y una caja contiene 12 paquetes, coloca 10 y 12. Si todavía no conoces la conversión, deja 1 y registra por unidad.</p>
+          <div class="form-actions">
+            <button class="btn primary" type="submit" id="saveProductBtn">Guardar producto</button>
+            <button class="btn secondary hidden" type="button" id="cancelEditBtn">Cancelar edición</button>
+          </div>
+        </form>
+      </div>
+      <div class="section-heading"><div><p class="eyebrow">LISTA</p><h2>Catálogo registrado</h2></div><span id="productCount" class="count-pill">0 productos</span></div>
+      <div id="productList" class="product-list"></div>
+    </section>
+
+    <section id="reportView" class="view">
+      <div class="section-heading"><div><p class="eyebrow">CIERRE DEL MES</p><h2>Resumen del inventario</h2></div></div>
+      <div class="panel report-panel">
+        <div class="report-total-row"><span>Total vencidos</span><strong id="reportExpired">0</strong></div>
+        <div class="report-total-row"><span>Total rotos</span><strong id="reportBroken">0</strong></div>
+        <div class="report-total-row grand"><span>Total general</span><strong id="reportAll">0</strong></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Marca / producto</th><th>Gramaje</th><th>Vencidos</th><th>Rotos</th><th>Total</th></tr></thead>
+            <tbody id="summaryBody"><tr><td colspan="5" class="empty-cell">Sin registros todavía.</td></tr></tbody>
+          </table>
+        </div>
+        <button id="exportExcelBtn" class="btn primary full" type="button">↓ Descargar Excel del mes</button>
+        <p class="hint">El archivo incluirá una hoja de resumen por producto y otra con el detalle de cada registro.</p>
+      </div>
+
+      <div class="panel backup-panel">
+        <h3>Respaldo de información</h3>
+        <p class="muted">Los datos se guardan solamente en este celular y navegador. Descarga un respaldo antes de cambiar de equipo o borrar los datos del navegador.</p>
+        <button id="backupBtn" class="btn secondary full" type="button">Crear copia de seguridad</button>
+        <label class="btn secondary full file-label">Restaurar copia de seguridad<input id="restoreInput" type="file" accept="application/json,.json"></label>
+      </div>
+      <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta primera versión.</div>
+    </section>
+
+    <footer class="footer">Venciditos · Primera versión local</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
