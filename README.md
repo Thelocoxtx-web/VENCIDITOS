@@ -1,23 +1,31 @@
-# Venciditos 4.0.5 — Inicio limpio
+# VENCIDITOS 4.1.0 — Conteo simplificado
 
-Esta versión abre directamente en **Inicio / Inventario mensual**. Al entrar no se muestra el formulario «Nuevo conteo».
+Esta versión reorganiza la pantalla de Conteo para reducir opciones visibles y hacer más directo el registro.
 
-## Navegación
-El menú de tres rayitas permite entrar a:
-- Inicio
-- Conteo
-- Catálogo
-- Retiros
-- Historial
-- Mes y responsable
+## Flujo principal
+1. Buscar y seleccionar un producto.
+2. Elegir el tipo de merma: Vencido, Roto o Ambos.
+3. Escribir la cantidad.
+4. Confirmar el registro.
+5. La aplicación vuelve al buscador para ingresar el siguiente producto.
 
-La configuración «Mes y responsable» ya no ocupa espacio en la pantalla inicial; se abre desde el menú.
+## Qué se simplificó
+- La pantalla inicial de Conteo muestra primero el buscador.
+- Dictado por voz y escáner están dentro de «Otras formas de buscar».
+- El tipo de merma y la cantidad aparecen después de seleccionar un producto.
+- Paquetes, cajas, cantidades rápidas, zona y observaciones quedan dentro de «Más opciones».
+- Productos recientes, detalle de movimientos y deshacer quedan plegados.
+- Se mantienen Catálogo, Retiros, Historial, exportaciones y demás funciones existentes.
 
-## Actualización
-Reemplaza en GitHub Pages los archivos del sitio con los incluidos en este paquete. Sube todos los archivos juntos para que `index.html`, `app-310.js`, los estilos y `sw.js` queden sincronizados. La caché del service worker fue renovada para forzar la adopción de la nueva versión en los dispositivos.
+## Archivos
+Sube los 12 archivos de este paquete a la raíz del repositorio y reemplaza los anteriores:
+`index.html`, `styles-400.css`, `styles-310.css`, `app-310.js`, `excel.js`, `sw.js`, `manifest.json`, `catalog.json`, `icon.svg`, `icon-192.png`, `icon-512.png`, `README.md`.
 
+## Antes de publicar
+- Descarga una copia de seguridad del inventario desde la aplicación.
+- No elimines el almacenamiento del navegador ni los datos del sitio.
+- Reemplaza los archivos y confirma con **Commit changes**.
+- Espera a que GitHub Pages publique la versión.
+- En celular, cierra y vuelve a abrir la página. Si sigue apareciendo la versión anterior, recarga el sitio o borra únicamente la caché del sitio; no borres sus datos.
 
-## Cambio 4.0.5
-- Se retiró «Mes y responsable» del menú lateral.
-- Se agregó un botón junto al título «Inventario mensual» para abrir esa configuración.
-- Se actualizó la caché del service worker para que los celulares reciban la versión nueva.
+Los registros locales existentes se conservan porque esta actualización no cambia la base de almacenamiento ni la estructura de los movimientos.

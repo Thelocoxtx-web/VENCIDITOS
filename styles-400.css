@@ -795,3 +795,156 @@ body.menu-open{overflow:hidden}
   .home-title-row h1{font-size:28px}
   .home-settings-btn{min-height:42px;padding:9px 12px;font-size:14px}
 }
+
+
+/* VENCIDITOS 4.1.0 · Conteo simplificado */
+.count-simple{
+  max-width:780px;
+  margin:0 auto 16px;
+}
+.count-simple .count-heading{margin-bottom:18px}
+.count-simple .count-heading h2{font-size:23px}
+.count-simple .count-heading .hint{font-size:14px}
+.count-simple .search-field{margin:0!important}
+.count-simple .search-field>span{font-size:14px}
+.count-simple .search-field input{
+  min-height:62px;
+  padding:15px 17px;
+  border-radius:15px;
+  font-size:17px;
+}
+.count-simple .product-autocomplete{margin-bottom:0}
+.count-simple .suggestion-count{font-size:12px}
+.count-simple .product-suggestions{margin-top:8px}
+.count-simple .product-suggestion{min-height:62px}
+.count-simple .product-suggestion strong{font-size:15px}
+.count-simple .product-suggestion small{font-size:12px}
+.count-simple .secondary-tools{
+  margin:14px 0 0;
+  padding:0;
+  border-top:1px solid #edf1ed;
+}
+.count-simple .secondary-tools>summary{
+  min-height:48px;
+  color:#52685b;
+  font-size:14px;
+  font-weight:750;
+}
+.count-simple .secondary-tools[open]{padding-bottom:10px}
+.count-simple .nested-details{
+  margin:8px 0 0 8px;
+  padding-left:12px;
+  border-left:2px solid #edf2ee;
+}
+.count-simple .nested-details>summary{
+  min-height:40px;
+  font-size:13px;
+}
+.count-simple .search-actions{margin:10px 0}
+.change-product-btn{
+  width:auto;
+  min-height:40px;
+  margin:0 0 12px;
+  padding:9px 13px;
+  font-size:13px;
+}
+.count-entry-card{
+  padding:18px;
+  border:1px solid #e0e9e2;
+  border-radius:17px;
+  background:linear-gradient(180deg,#fbfdfb,#f4f8f5);
+}
+.selected-product-heading{margin:0 0 20px}
+.selected-product-heading .eyebrow{margin-bottom:6px}
+.selected-product-heading .counter-name{
+  font-size:23px;
+  line-height:1.2;
+}
+.selected-product-heading .counter-meta{font-size:13px}
+.input-section-label{
+  display:block;
+  margin-bottom:8px;
+  color:#52685b;
+  font-size:14px;
+  font-weight:800;
+}
+.count-simple .condition-toggle{gap:9px;margin:0}
+.count-simple .condition-btn{
+  min-height:50px;
+  border-radius:12px;
+  font-size:14px;
+}
+.count-simple .condition-hint{margin:8px 0 0;font-size:12px}
+.quantity-entry{
+  max-width:390px;
+  margin:20px auto 12px;
+}
+.quantity-field{gap:8px}
+.quantity-field>span{font-size:14px}
+.quantity-field input{
+  min-height:70px;
+  padding:12px 16px;
+  border:1px solid #cfded3;
+  border-radius:14px;
+  background:#fff;
+  color:#1d4634;
+  text-align:center;
+  font-size:32px;
+  line-height:1;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+.quantity-field .hint{text-align:center;font-size:12px}
+.count-simple .counter-value{display:none!important}
+.count-summary{text-align:center}
+.count-simple .counter-label{
+  margin:4px 0 8px;
+  color:#98601b;
+  font-size:13px;
+}
+.count-simple .count-entry-card.broken .counter-label{color:#326da7}
+.count-simple .confirmed-balance{
+  margin:0 auto;
+  padding:7px 10px;
+  font-size:12px;
+}
+.count-simple .confirm-area{margin:14px 0 2px}
+.count-simple .confirm-count{
+  min-height:58px;
+  border-radius:14px;
+  font-size:16px;
+}
+.count-simple #advancedPanel .quick-buttons{margin:10px 0 14px}
+.count-simple #advancedPanel .quick-buttons button{min-height:44px;font-size:13px}
+.count-simple #advancedPanel .selected-product{margin:8px 0 12px}
+.count-simple #cancelDraftBtn{margin-top:12px}
+.count-simple .draft-status{
+  margin:10px 0 0;
+  text-align:center;
+  font-size:12px;
+}
+.count-simple #countToolsPanel{margin-top:12px}
+.count-simple #countToolsPanel .btn{margin-top:8px}
+.secondary-count-panel{
+  max-width:780px;
+  margin:12px auto;
+}
+.secondary-count-panel>summary{
+  min-height:44px;
+  font-size:14px;
+}
+.secondary-count-panel .recent-products{margin:12px 0 2px}
+.secondary-count-panel .movement-list{margin-top:12px}
+@media(max-width:600px){
+  .count-simple{padding:16px 14px}
+  .count-simple .count-heading h2{font-size:22px}
+  .count-simple .count-heading .hint{font-size:13px}
+  .count-simple .search-field input{min-height:58px;font-size:16px}
+  .count-entry-card{padding:15px 13px}
+  .selected-product-heading .counter-name{font-size:21px}
+  .count-simple .condition-btn{min-height:48px;padding:9px 5px;font-size:13px}
+  .quantity-entry{margin:17px auto 10px}
+  .quantity-field input{min-height:66px;font-size:30px}
+  .count-simple .confirm-count{min-height:56px}
+  .count-simple .secondary-tools>summary{font-size:13px}
+}

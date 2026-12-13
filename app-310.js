@@ -511,7 +511,7 @@ function confirmDraft(){
    saved=true;
    resetDraft();$('#advancedPanel').open=false;$('#notePanel').open=false;
    $('#productSelect').value='';$('#productSearch').value='';
-   $('#voiceText').value='';$('#voicePanel').open=false;
+   $('#voiceText').value='';$('#voicePanel').open=false;$('#searchToolsPanel').open=false;
    closeProductSuggestions();
    if(navigator.vibrate)try{navigator.vibrate(25);}catch{}
    await refreshAll();showToast(`Guardado: ${fmt(units)} unidad(es). Busca el siguiente producto.`);

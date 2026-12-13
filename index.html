@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Venciditos 4.0.5: inicio limpio y ordenado de productos vencidos y rotos.">
+  <meta name="description" content="Venciditos 4.1.0: inicio limpio y ordenado de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles-310.css">
   <link rel="stylesheet" href="./styles-400.css">
-  <title>Venciditos 4.0.5 | Inventario de mermas</title>
+  <title>Venciditos 4.1.0 | Inventario de mermas</title>
 </head>
 <body>
   <header class="topbar">
@@ -56,7 +56,7 @@
         <span class="drawer-arrow" aria-hidden="true">›</span>
       </button>
     </nav>
-    <div class="drawer-footer">Inventario local · Versión 4.0.5</div>
+    <div class="drawer-footer">Inventario local · Versión 4.1.0</div>
   </aside>
   <select id="sectionSelect" class="hidden" aria-hidden="true" tabindex="-1">
     <option value="homeView" selected>Inicio</option>
@@ -113,49 +113,134 @@
 
     <section id="countView" class="view">
       <div class="panel form-panel count-simple" id="countForm">
-        <div class="section-heading count-heading"><div><p class="eyebrow">REGISTRO RÁPIDO</p><h2>Nuevo conteo</h2><p class="hint">Selecciona el estado del producto y luego búscalo en el catálogo.</p></div></div>
-        <div class="condition-toggle">
-          <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">Solo vencidos</button>
-          <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">Solo rotos</button><button id="bothBtn" class="condition-btn both" type="button" aria-pressed="false">Ambos</button>
+        <div class="section-heading count-heading">
+          <div>
+            <p class="eyebrow">REGISTRO RÁPIDO</p>
+            <h2>Nuevo conteo</h2>
+            <p class="hint">Busca un producto para comenzar.</p>
+          </div>
         </div>
-        <p class="hint condition-hint">Si una bolsita está vencida y rota, usa Ambos una sola vez.</p><button id="changeProductBtn" type="button" class="btn secondary full hidden">Cambiar producto</button><div id="searchStage"><div class="product-autocomplete" id="productAutocomplete">
-          <label class="field search-field"><span>Buscar producto</span><input id="productSearch" type="search" placeholder="Escribe marca, producto o código…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="productSuggestions" aria-expanded="false"></label>
-          <div id="suggestionCount" class="suggestion-count" role="status" aria-live="polite"></div>
-          <div id="productSuggestions" class="product-suggestions hidden" role="listbox" aria-label="Opciones de productos"></div>
-        </div>
-        <div class="search-actions"><button id="voiceBtn" class="btn voice" type="button">Dictar por voz</button><button id="scanBtn" class="btn secondary" type="button">Escanear código</button></div>
-        <details id="voicePanel" class="subdetails"><summary>Comando por voz o texto</summary>
-          <label class="field"><span>Comando</span><input id="voiceText" placeholder="5 Likes clásicas de 39 g"></label>
-          <button id="parseVoiceBtn" class="btn secondary full" type="button">Interpretar y revisar</button>
-          <p id="voiceStatus" class="hint" aria-live="polite">Revisa antes de registrar. El micrófono puede requerir Internet.</p>
-        </details>
-        <div id="scanPanel" class="hidden"><video id="scanVideo" playsinline muted></video><button id="stopScanBtn" class="btn secondary full" type="button">Cerrar cámara</button><p id="scanStatus" class="hint"></p></div>
-        </div><select id="productSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Selecciona un producto</option></select>
-        <div id="countStage" class="hidden"><div class="counter-card" id="counterCard">
-          <div id="counterName" class="counter-name">Selecciona un producto</div>
-          <div id="counterMeta" class="counter-meta"></div>
-          <div id="counterValue" class="counter-value" aria-live="polite">0</div>
-          <div id="counterCondition" class="counter-label">Unidades vencidas por confirmar</div>
-          <div id="confirmedBalance" class="confirmed-balance">Acumulado confirmado: 0</div>
-          <div class="counter-controls"><button type="button" data-direct="-1" aria-label="Restar una unidad">−1</button><button type="button" data-direct="1" class="plus-main" aria-label="Sumar una unidad">+1</button></div>
-          <div class="quick-buttons"><button type="button" data-direct="5">+5</button><button type="button" data-direct="10">+10</button><button id="openAdvanced" type="button">Cantidad / caja</button></div>
-        </div>
-        <div class="confirm-area"><button id="addMovementBtn" class="btn primary full confirm-count" type="button" disabled>Confirmar conteo</button><button id="cancelDraftBtn" class="btn secondary full" type="button" disabled>Cancelar cantidad pendiente</button></div>
-        <details id="advancedPanel" class="subdetails"><summary>Cantidad manual, paquetes y cajas</summary>
-          <div class="selected-product" id="selectedProductInfo"></div>
-          <div class="count-row"><label class="field grow"><span>Cantidad</span><input id="quantityInput" type="number" inputmode="numeric" min="0" step="1" value="0"></label><label class="field grow"><span>Presentación</span><select id="presentationSelect"><option value="unit">Unidad</option><option value="pack">Paquete</option><option value="case">Caja</option></select></label></div>
-          <p id="conversionPreview" class="conversion" aria-live="polite"></p>
+
+        <div id="searchStage">
+          <div class="product-autocomplete" id="productAutocomplete">
+            <label class="field search-field">
+              <span>Buscar producto</span>
+              <input id="productSearch" type="search" placeholder="Escribe marca, producto o código…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="productSuggestions" aria-expanded="false">
+            </label>
+            <div id="suggestionCount" class="suggestion-count" role="status" aria-live="polite"></div>
+            <div id="productSuggestions" class="product-suggestions hidden" role="listbox" aria-label="Opciones de productos"></div>
+          </div>
+
+          <details id="searchToolsPanel" class="subdetails secondary-tools">
+            <summary>Otras formas de buscar</summary>
+            <div class="search-actions">
+              <button id="voiceBtn" class="btn voice" type="button">Dictar por voz</button>
+              <button id="scanBtn" class="btn secondary" type="button">Escanear código</button>
+            </div>
+            <details id="voicePanel" class="subdetails nested-details">
+              <summary>Escribir un comando</summary>
+              <label class="field"><span>Comando</span><input id="voiceText" placeholder="5 Likes clásicas de 39 g"></label>
+              <button id="parseVoiceBtn" class="btn secondary full" type="button">Interpretar y revisar</button>
+              <p id="voiceStatus" class="hint" aria-live="polite">Revisa antes de registrar. El micrófono puede requerir Internet.</p>
+            </details>
+            <div id="scanPanel" class="hidden">
+              <video id="scanVideo" playsinline muted></video>
+              <button id="stopScanBtn" class="btn secondary full" type="button">Cerrar cámara</button>
+              <p id="scanStatus" class="hint"></p>
+            </div>
           </details>
-        <details id="notePanel" class="subdetails"><summary>Zona / saco y observaciones (opcional)</summary><label class="field"><span>Zona o saco</span><input id="zoneInput" maxlength="80" placeholder="Ej. Saco 2"></label><label class="field"><span>Observación</span><input id="noteInput" maxlength="200" placeholder="Ej. Empaque abierto"></label></details>
-        <p id="draftStatus" class="draft-status" role="status">Selecciona un producto y cuenta. Confirma para guardar.</p>
-        </div><button id="undoBtn" class="btn secondary full" type="button">Deshacer último registro</button>
+        </div>
+
+        <select id="productSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Selecciona un producto</option></select>
+
+        <div id="countStage" class="hidden">
+          <button id="changeProductBtn" type="button" class="btn secondary change-product-btn hidden">← Cambiar producto</button>
+
+          <div id="counterCard" class="count-entry-card">
+          <div class="selected-product-heading">
+            <p class="eyebrow">PRODUCTO SELECCIONADO</p>
+            <div id="counterName" class="counter-name">Selecciona un producto</div>
+            <div id="counterMeta" class="counter-meta"></div>
+          </div>
+
+          <div class="condition-section">
+            <span class="input-section-label">Tipo de merma</span>
+            <div class="condition-toggle">
+              <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">Vencido</button>
+              <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">Roto</button>
+              <button id="bothBtn" class="condition-btn both" type="button" aria-pressed="false">Ambos</button>
+            </div>
+            <p class="hint condition-hint">Si el producto está vencido y roto, selecciona «Ambos».</p>
+          </div>
+
+          <div class="quantity-entry">
+            <label class="field quantity-field">
+              <span>Cantidad</span>
+              <input id="quantityInput" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Cantidad a registrar">
+              <small class="hint">Escribe cuántas unidades vas a registrar.</small>
+            </label>
+            <div id="counterValue" class="counter-value" aria-live="polite">0</div>
+          </div>
+
+          <div class="count-summary">
+            <div id="counterCondition" class="counter-label">Unidades vencidas por confirmar</div>
+            <div id="confirmedBalance" class="confirmed-balance">Acumulado confirmado: 0</div>
+          </div>
+          </div>
+
+          <div class="confirm-area">
+            <button id="addMovementBtn" class="btn primary full confirm-count" type="button" disabled>✓ Confirmar registro</button>
+          </div>
+
+          <details id="advancedPanel" class="subdetails secondary-tools">
+            <summary>Más opciones</summary>
+            <div class="quick-buttons">
+              <button type="button" data-direct="5">Agregar +5</button>
+              <button type="button" data-direct="10">Agregar +10</button>
+            </div>
+            <div class="selected-product" id="selectedProductInfo"></div>
+            <label class="field">
+              <span>Presentación</span>
+              <select id="presentationSelect">
+                <option value="unit">Unidad</option>
+                <option value="pack">Paquete</option>
+                <option value="case">Caja</option>
+              </select>
+            </label>
+            <p id="conversionPreview" class="conversion" aria-live="polite"></p>
+            <button id="cancelDraftBtn" type="button" class="btn secondary full" disabled>Cancelar cantidad pendiente</button>
+            <button id="openAdvanced" type="button" class="hidden" tabindex="-1" aria-hidden="true">Abrir opciones avanzadas</button>
+            <details id="notePanel" class="subdetails nested-details">
+              <summary>Zona, saco y observaciones</summary>
+              <label class="field"><span>Zona o saco</span><input id="zoneInput" maxlength="80" placeholder="Ej. Saco 2"></label>
+              <label class="field"><span>Observación</span><input id="noteInput" maxlength="200" placeholder="Ej. Empaque abierto"></label>
+            </details>
+          </details>
+
+          <p id="draftStatus" class="draft-status" role="status">Escribe la cantidad y confirma para guardar.</p>
+        </div>
+
+        <details id="countToolsPanel" class="subdetails secondary-tools">
+          <summary>Herramientas del conteo</summary>
+          <button id="undoBtn" class="btn secondary full" type="button">Deshacer último registro</button>
+        </details>
         <p id="saveStatus" class="hint" role="status">Solo los conteos confirmados se guardan en este celular.</p>
       </div>
-      <div class="section-heading recent-heading"><div><p class="eyebrow">ACCESO RÁPIDO</p><h2>Productos recientes</h2><p class="hint">Retoma un producto contado hace poco o suma una unidad.</p></div></div>
-      <div id="recentProducts" class="recent-products"></div>
 
-      <details id="countMovementsPanel" class="panel history-panel" open><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div class="bulk-tools"><label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos activos del mes</label><div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Anular seleccionados</button></div><p class="hint">Marca un producto completo o movimientos individuales. Los registros anulados quedan en la papelera del mes y pueden recuperarse.</p></div><div id="recentMovements" class="movement-list"></div></details>
+      <details id="recentProductsPanel" class="panel history-panel secondary-count-panel">
+        <summary>Productos recientes <span class="count-pill">Acceso rápido</span></summary>
+        <div id="recentProducts" class="recent-products"></div>
+      </details>
 
+      <details id="countMovementsPanel" class="panel history-panel secondary-count-panel">
+        <summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary>
+        <div class="bulk-tools">
+          <label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos activos del mes</label>
+          <div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Anular seleccionados</button></div>
+          <p class="hint">Marca un producto completo o movimientos individuales. Los registros anulados quedan en la papelera del mes y pueden recuperarse.</p>
+        </div>
+        <div id="recentMovements" class="movement-list"></div>
+      </details>
     </section>
 
     <section id="productsView" class="view">
