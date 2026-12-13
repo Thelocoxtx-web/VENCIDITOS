@@ -833,7 +833,7 @@ function validateLedger(ms,ws){
 }
 async function mutateLedger(month, fn){
  const tx=db.transaction(['movements','withdrawals','inventories'],'readwrite'),done=transactionDone(tx),store=tx.objectStore('movements'),withdrawStore=tx.objectStore('withdrawals'),invStore=tx.objectStore('inventories');
- try{const [ms,ws,inv]=await Promise.all([requestPromise(store.getAll()),requestPromise(withdrawStore.getAll()),requestPromise(invStore.get(month))]);if(inv?.status==='closed')throw Error('El mes está cerrado. Reábrelo desde Historial.');fn({ms,ws,store,withdrawStore});await done;}
+ try{const [ms,ws,inv]=await Promise.all([requestPromise(store.getAll()),requestPromise(withdrawStore.getAll()),requestPromise(invStore.get(month))]);if(inv?.status==='closed')throw Error('El mes está cerrado. Reábrelo desde Historial.');fn({ms,ws,inv,store,withdrawStore,invStore});await done;}
  catch(e){try{tx.abort();}catch{}await done.catch(()=>{});throw e;}
 }
 function readDraft(){try{return JSON.parse(localStorage.getItem(draftKey)||'null');}catch{return null;}}
@@ -851,6 +851,7 @@ function bindV3(){
  $('#stockList').addEventListener('click',e=>{const btn=e.target.closest('[data-stock-key]');if(btn){$('#withdrawProduct').value=btn.dataset.stockKey;renderWithdrawAvailable();$('#withdrawQty').focus();}});
  $('#withdrawHistory').addEventListener('click',e=>{const b=e.target.closest('[data-withdraw-action]');if(b)changeRecordState('withdrawals',b.dataset.withdrawAction,b.dataset.restore==='1');});
  $('#trashList').addEventListener('click',e=>{const b=e.target.closest('[data-restore-movement]');if(b)changeRecordState('movements',b.dataset.restoreMovement,true);});
+ $('#clearMonthHistoryBtn').addEventListener('click',clearMonthHistory);
 }
 function stockRows(month=activeMonth,ms=allMovementsCache,ws=withdrawalsCache){
  const map=new Map();function row(m){const k=ledgerKey(m);if(!map.has(k))map.set(k,{key:k,productId:m.productId,brand:m.brand,name:m.name,grammage:m.grammage,code:movementCode(m),condition:m.condition,opening:0,added:0,removed:0,balance:0});return map.get(k);}
@@ -862,6 +863,11 @@ function renderStockList(){const query=$('#stockSearch').value.trim();const rows
 function renderWithdrawAvailable(){const r=stockRows().find(r=>r.key===$('#withdrawProduct').value);$('#withdrawAvailable').textContent=r?`Disponible: ${fmt(r.balance)} unidades`:'Selecciona un producto con saldo.';$('#withdrawQty').max=r?String(r.balance):'';$('#withdrawBtn').disabled=!r||r.balance<=0||isClosed();}
 function renderV3(){
  const closed=isClosed(),inv=inventoryCache,rows=stockRows(),tot=rows.reduce((a,r)=>({opening:a.opening+r.opening,added:a.added+r.added,removed:a.removed+r.removed,balance:a.balance+r.balance}),{opening:0,added:0,removed:0,balance:0});
+ const monthCountMovements=rawMovements.filter(m=>m.month===activeMonth).length;
+ const monthCountWithdrawals=withdrawalsCache.filter(w=>w.month===activeMonth).length;
+ $('#monthlyHistoryCount').textContent=`${monthCountMovements} conteos (incluye anulados) · ${monthCountWithdrawals} retiros (incluye anulados)`;
+ $('#clearMonthHistoryBtn').disabled=closed||(!monthCountMovements&&!monthCountWithdrawals)||hasDraft()||confirming||pending>0;
+ $('#clearMonthHistoryNote').textContent=closed?'Este mes está cerrado. Reábrelo antes de borrar el historial.':'La acción elimina todos los registros de conteo y retiro de este mes, incluso los anulados.';
  $('#monthState').textContent=closed?'Mes cerrado · Solo consulta':'Mes abierto · Conteo habilitado';$('#monthState').classList.toggle('closed',closed);$('#closeTitle').textContent=closed?'Mes cerrado':'Mes abierto';$('#closeBadge').textContent=closed?'Cerrado':'Abierto';$('#closeMonthBtn').textContent=closed?'Reabrir mes':'Cerrar mes';$('#closeDescription').textContent=closed?'No se permiten cambios en este mes. Para corregirlo, registra una reapertura con motivo.':'Cierra el mes cuando termines de contar y registrar retiros. Los saldos pendientes pasan al siguiente mes.';
  $('#closureLog').innerHTML=(inv?.audit||[]).slice().reverse().map(a=>`<p class="audit-line"><strong>${escapeHtml(a.action)}</strong> · ${escapeHtml(a.worker)}<small>${escapeHtml(a.at)} · ${escapeHtml(a.reason||'')}</small></p>`).join('')||'<p class="empty">Todavía no hay cierres ni reaperturas.</p>';
  for(const [id,val] of [['stockOpening',tot.opening],['stockAdded',tot.added],['stockRemoved',tot.removed],['stockTotal',tot.balance]])$('#'+id).textContent=fmt(val);
@@ -878,6 +884,44 @@ async function toggleMonth(){
 function confirmWithdrawal(){
  if(!canLeaveDraft()||isClosed())return;const worker=requiredWorker();if(!worker)return;const month=activeMonth,r=stockRows().find(r=>r.key===$('#withdrawProduct').value),units=Number($('#withdrawQty').value),reason=$('#withdrawReason').value.trim(),zone=$('#withdrawZone').value.trim();if(!r||!Number.isSafeInteger(units)||units<1||units>r.balance||!reason)return showToast('Selecciona producto, cantidad disponible y motivo.');if(!confirm(`¿Retirar ${units} unidades de ${brandProductLabel(r.brand,r.name)} · ${r.grammage} (${conditionLabel(r.condition)})?`))return;
  const baseWithdrawal={id:uid(),month,productId:r.productId,brand:r.brand,name:r.name,grammage:r.grammage,code:r.code,condition:r.condition,units,reason,zone,worker,deviceId,createdAt:new Date().toISOString()};$('#withdrawBtn').disabled=true;return runQueued(async()=>{try{const w=baseWithdrawal;await mutateLedger(month,({ms,ws,withdrawStore})=>{validateLedger(ms,[...ws,w]);withdrawStore.add(w);});$('#withdrawQty').value='';$('#withdrawReason').value='';$('#withdrawZone').value='';await refreshAll();showToast('Retiro confirmado.');}finally{renderWithdrawAvailable();}});
+}
+function clearMonthHistory(){
+ if(!canLeaveDraft())return;
+ if(pending>0)return showToast('Espera a que termine la operación actual antes de borrar el historial.');
+ if(isClosed())return showToast('El mes está cerrado. Reábrelo desde Historial antes de borrar registros.');
+ const month=activeMonth;
+ const countMovements=rawMovements.filter(m=>m.month===month).length;
+ const countWithdrawals=withdrawalsCache.filter(w=>w.month===month).length;
+ if(!countMovements&&!countWithdrawals)return showToast('Este mes no tiene conteos ni retiros para borrar.');
+ const worker=requiredWorker();if(!worker)return;
+ const reason=askReason(`Motivo para borrar el historial de ${monthLabel(month)} (${countMovements} conteos y ${countWithdrawals} retiros):`);
+ if(!reason)return;
+ if(!confirm(`ATENCIÓN: se eliminarán definitivamente ${countMovements} conteos y ${countWithdrawals} retiros de ${monthLabel(month)}, incluidos los anulados. No se puede deshacer.\n\nSe conservarán el catálogo, los demás meses y el registro de esta limpieza. Descarga una copia de seguridad antes de continuar.\n\n¿Deseas continuar?`))return;
+ const confirmation=prompt(`Para confirmar, escribe exactamente: BORRAR ${month}`);
+ if(confirmation===null)return;
+ if(confirmation.trim()!==`BORRAR ${month}`)return showToast('No se borró nada: la confirmación no coincide.');
+ return runQueued(async()=>{
+  await mutateLedger(month,({ms,ws,store,withdrawStore,inv,invStore})=>{
+   const removeMs=ms.filter(m=>m.month===month);
+   const removeWs=ws.filter(w=>w.month===month);
+   const remainingMs=ms.filter(m=>m.month!==month);
+   const remainingWs=ws.filter(w=>w.month!==month);
+   // Protege retiros registrados en meses posteriores que dependan de este saldo.
+   validateLedger(remainingMs,remainingWs);
+   removeMs.forEach(m=>store.delete(m.id));
+   removeWs.forEach(w=>withdrawStore.delete(w.id));
+   const audit=[...(inv?.audit||[]),{
+    at:new Date().toISOString(),
+    action:'Limpieza de historial',
+    worker,
+    reason:`${reason} · ${removeMs.length} conteos y ${removeWs.length} retiros eliminados`
+   }];
+   invStore.put({...inv,month,status:inv?.status||'open',audit});
+  });
+  selectedMovementIds.clear();
+  await refreshAll();
+  showToast(`Historial de ${monthLabel(month)} eliminado: ${countMovements} conteos y ${countWithdrawals} retiros.`);
+ });
 }
 function changeRecordState(type,id,restore){
  if(!canLeaveDraft()||isClosed())return;const worker=requiredWorker();if(!worker)return;const month=activeMonth,reason=askReason(restore?'Motivo para recuperar el registro:':'Motivo para anular el retiro:');if(!reason||!confirm(restore?'¿Recuperar este registro?':'¿Anular este retiro?'))return;

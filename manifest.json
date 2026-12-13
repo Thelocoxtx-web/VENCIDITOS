@@ -1,7 +1,7 @@
 {
-  "name": "Venciditos 4.1.0",
+  "name": "Venciditos 4.1.1",
   "short_name": "Venciditos",
-  "description": "Control de mermas con conteo simplificado y registro rápido.",
+  "description": "Control de mermas con conteo simplificado y limpieza segura del historial mensual.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

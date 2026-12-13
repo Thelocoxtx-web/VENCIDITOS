@@ -948,3 +948,29 @@ body.menu-open{overflow:hidden}
   .count-simple .confirm-count{min-height:56px}
   .count-simple .secondary-tools>summary{font-size:13px}
 }
+
+
+/* VENCIDITOS 4.1.1 · Limpieza controlada del historial mensual */
+.history-clear-panel{
+  border-color:#f0d5d2;
+  background:#fffdfd;
+}
+.history-clear-panel summary{
+  color:#9a3c35;
+}
+.history-clear-panel .history-clear-count{
+  margin:10px 0;
+  padding:11px 13px;
+  border:1px solid #f2e2e0;
+  border-radius:11px;
+  background:#fff6f5;
+  color:#6f3935;
+  font-size:14px;
+  font-weight:800;
+}
+.history-clear-panel .danger-btn{
+  margin:8px 0;
+  min-height:48px;
+  font-size:14px;
+  font-weight:800;
+}

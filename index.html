@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Venciditos 4.1.0: inicio limpio y ordenado de productos vencidos y rotos.">
+  <meta name="description" content="Venciditos 4.1.1: inicio limpio y ordenado de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles-310.css">
   <link rel="stylesheet" href="./styles-400.css">
-  <title>Venciditos 4.1.0 | Inventario de mermas</title>
+  <title>Venciditos 4.1.1 | Inventario de mermas</title>
 </head>
 <body>
   <header class="topbar">
@@ -56,7 +56,7 @@
         <span class="drawer-arrow" aria-hidden="true">›</span>
       </button>
     </nav>
-    <div class="drawer-footer">Inventario local · Versión 4.1.0</div>
+    <div class="drawer-footer">Inventario local · Versión 4.1.1</div>
   </aside>
   <select id="sectionSelect" class="hidden" aria-hidden="true" tabindex="-1">
     <option value="homeView" selected>Inicio</option>
@@ -296,6 +296,14 @@
 
 
       <details class="panel history-panel"><summary>Papelera de conteos <span id="trashCount" class="count-pill">0</span></summary><div id="trashList"></div></details>
+      <details class="panel history-panel history-clear-panel">
+        <summary>Borrar historial del mes <span class="count-pill">Acción permanente</span></summary>
+        <p class="hint">Elimina los conteos y retiros del mes seleccionado, incluidos los registros anulados. No borra el catálogo ni los registros de otros meses.</p>
+        <p id="monthlyHistoryCount" class="history-clear-count">0 conteos · 0 retiros</p>
+        <p id="clearMonthHistoryNote" class="hint">Descarga una copia de seguridad antes de continuar.</p>
+        <button id="clearMonthHistoryBtn" class="btn danger-btn full" type="button" disabled>Borrar conteos y retiros de este mes</button>
+        <p class="hint">Para proteger la información, se solicitará el motivo y una confirmación escrita. Si hay retiros de meses posteriores que dependan de este saldo, el sistema impedirá el borrado.</p>
+      </details>
       <div class="panel backup-panel">
         <h3>Respaldo de información</h3>
         <p class="muted">Los datos se guardan solamente en este celular y navegador. Descarga un respaldo antes de cambiar de equipo o borrar los datos del navegador.</p>
@@ -305,7 +313,7 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 4.0.5 · Inventario local</footer>
+    <footer class="footer">Venciditos · Versión 4.1.1 · Inventario local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
