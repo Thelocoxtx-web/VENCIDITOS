@@ -1,7 +1,7 @@
 {
-  "name": "Venciditos 3.1 - Equipo local",
+  "name": "Venciditos 3.1.1",
   "short_name": "Venciditos",
-  "description": "Inventario local de mermas con responsables y reportes por trabajador.",
+  "description": "Inventario local de mermas: conteo, catálogo, retiros e historial.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

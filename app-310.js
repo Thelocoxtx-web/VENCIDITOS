@@ -1,6 +1,6 @@
 const DB_NAME = "venciditos-local-v1";
 const DB_VERSION = 3;
-let inventoryCache=null, rawMovements=[], allMovementsCache=[], withdrawalsCache=[], staffCache=[], draftId="", restoringDraft=false;
+let inventoryCache=null, rawMovements=[], allMovementsCache=[], withdrawalsCache=[], draftId="", restoringDraft=false;
 const draftKey="venciditos-draft-v3:"+location.pathname.replace(/index\.html$/, "");
 const conditions=["expired","broken","both"];
 const activeRecords=rows=>rows.filter(m=>!m.annulledAt);
@@ -51,6 +51,7 @@ function openDB() {
       }
       if (!d.objectStoreNames.contains("withdrawals")) d.createObjectStore("withdrawals", {keyPath:"id"});
       if (!d.objectStoreNames.contains("settings")) d.createObjectStore("settings", {keyPath:"key"});
+      // Almacén heredado de 3.1.0: se conserva para no romper instalaciones ni respaldos antiguos.
       if (!d.objectStoreNames.contains("staff")) { const staff=d.createObjectStore("staff", {keyPath:"id"}); staff.createIndex("nameKey","nameKey",{unique:true}); }
     };
     request.onblocked=()=>showToast("Cierra otras pestañas de Venciditos para actualizar el almacenamiento.");
@@ -88,110 +89,8 @@ async function getWorker() {
   return value?.value || "";
 }
 async function setWorker(value) {
-  let clean=String(value??"").trim();
-  if(clean){const profile=await ensureStaffProfile(clean);clean=profile.name;}
+  const clean=String(value??"").trim().replace(/\s+/g," ").slice(0,70);
   await put("settings",{key:"workerName",value:clean});
-}
-function workerKey(value){return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("es-PE");}
-async function ensureStaffProfile(value){
-  const name=String(value??"").trim().replace(/\s+/g," ").slice(0,70);
-  if(!name)throw Error("Indica el responsable del conteo.");
-  const key=workerKey(name),rows=await all("staff"),existing=rows.find(row=>row.nameKey===key);
-  if(existing){
-    if(existing.active===false)throw Error("Este responsable está desactivado. Actívalo desde Equipo.");
-    const updated={...existing,lastUsedAt:new Date().toISOString()};
-    await put("staff",updated);
-    staffCache=[...rows.filter(row=>row.id!==updated.id),updated].sort((a,b)=>a.name.localeCompare(b.name,"es"));
-    renderWorkerOptions();return updated;
-  }
-  const now=new Date().toISOString();
-  const created={id:uid(),name,nameKey:key,active:true,createdAt:now,lastUsedAt:now,audit:[{action:"Alta",at:now,by:$("#workerInput")?.value.trim()||"Registro local"}]};
-  try{await put("staff",created);}catch(error){
-    const raced=(await all("staff")).find(row=>row.nameKey===key);
-    if(raced&&raced.active!==false)return raced;
-    throw error;
-  }
-  staffCache=[...rows,created].sort((a,b)=>a.name.localeCompare(b.name,"es"));
-  renderWorkerOptions();return created;
-}
-async function seedLocalStaff(){
-  const existing=await all("staff");
-  const names=new Map(existing.map(row=>[row.nameKey,row]));
-  const candidates=[await getWorker(),...(await all("movements")).map(row=>row.worker),...(await all("withdrawals")).map(row=>row.worker)];
-  for(const value of candidates){
-    const name=String(value??"").trim().replace(/\s+/g," ").slice(0,70),key=workerKey(name);
-    if(!name||names.has(key))continue;
-    const now=new Date().toISOString(),row={id:uid(),name,nameKey:key,active:true,createdAt:now,lastUsedAt:null,audit:[{action:"Migración de historial",at:now,by:"Venciditos 3.1"}]};
-    await put("staff",row);names.set(key,row);
-  }
-  staffCache=[...names.values()].sort((a,b)=>a.name.localeCompare(b.name,"es"));
-  // Attach stable local staff IDs to older movements and withdrawals without
-  // changing their historical display names or quantities.
-  const marker=await get("settings","staffIdMigrationV1");
-  if(!marker?.value){
-    const ids=new Map(staffCache.map(row=>[row.nameKey,row.id]));
-    const [movements,withdrawals]=await Promise.all([all("movements"),all("withdrawals")]);
-    const tx=db.transaction(["movements","withdrawals","settings"],"readwrite"),done=transactionDone(tx);
-    for(const row of movements){if(!row.workerId&&row.worker){const workerId=ids.get(workerKey(row.worker));if(workerId)tx.objectStore("movements").put({...row,workerId});}}
-    for(const row of withdrawals){if(!row.workerId&&row.worker){const workerId=ids.get(workerKey(row.worker));if(workerId)tx.objectStore("withdrawals").put({...row,workerId});}}
-    tx.objectStore("settings").put({key:"staffIdMigrationV1",value:true});
-    await done;
-  }
-}
-function renderWorkerOptions(){
-  const list=$("#workerOptions");if(!list)return;
-  list.innerHTML=staffCache.filter(row=>row.active!==false).map(row=>`<option value="${escapeHtml(row.name)}"></option>`).join("");
-}
-function staffStats(personOrName){
-  const person=personOrName&&typeof personOrName==="object"?personOrName:staffCache.find(row=>row.name===personOrName);
-  const name=person?.name||String(personOrName||"");
-  const belongs=row=>person?(row.workerId===person.id||(!row.workerId&&workerKey(row.worker)===person.nameKey)):row.worker===name;
-  const rows=movementsCache.filter(belongs),t=totals(rows);
-  const withdrawals=withdrawalsCache.filter(w=>w.month===activeMonth&&!w.annulledAt&&belongs(w)).reduce((n,w)=>n+w.units,0);
-  return {totals:t,entries:rows.length,products:new Set(rows.map(m=>m.productId)).size,withdrawals,last:rows.reduce((latest,m)=>!latest||m.createdAt>latest?m.createdAt:latest,"")};
-}
-function renderTeam(){
-  const root=$("#staffList");if(!root)return;
-  const rows=staffCache.map(person=>({person,stats:staffStats(person)}));
-  root.innerHTML=rows.length?rows.map(({person,stats})=>`<article class="staff-card ${person.active===false?"inactive":""}">
-    <div class="staff-card-main">
-      <div class="staff-card-head"><strong>${escapeHtml(person.name)}</strong><span class="staff-state ${person.active===false?"off":"on"}">${person.active===false?"Inactivo":"Activo"}</span></div>
-      <div class="staff-stats"><span>Vencidos <b>${fmt(stats.totals.expired)}</b></span><span>Rotos <b>${fmt(stats.totals.broken)}</b></span><span>Ambos <b>${fmt(stats.totals.both)}</b></span><span>Total <b>${fmt(stats.totals.total)}</b></span></div>
-      <small>${fmt(stats.entries)} conteo(s) · ${fmt(stats.products)} producto(s) · ${fmt(stats.withdrawals)} retiro(s) este mes${stats.last?" · Último: "+escapeHtml(new Date(stats.last).toLocaleString("es-PE",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})):""}</small>
-    </div>
-    <div class="staff-actions"><button type="button" class="small-btn" data-staff-export="${escapeHtml(person.id)}">Excel individual</button><button type="button" class="small-btn" data-staff-edit="${escapeHtml(person.id)}">Renombrar</button><button type="button" class="small-btn ${person.active===false?"":"danger"}" data-staff-toggle="${escapeHtml(person.id)}">${person.active===false?"Activar":"Desactivar"}</button></div>
-  </article>`).join(""):'<p class="empty">Todavía no hay responsables registrados. Puedes agregarlos aquí o escribir su nombre en Conteo; se guardarán automáticamente.</p>';
-  $("#staffCount").textContent=`${staffCache.length} responsable(s)`;
-  $("#staffActiveCount").textContent=fmt(staffCache.filter(s=>s.active!==false).length);
-  $("#teamMonthLabel").textContent=monthLabel(activeMonth);
-}
-async function addStaff(event){
-  event.preventDefault();const name=$("#staffNameInput").value.trim().replace(/\s+/g," ");
-  if(!name)return showToast("Escribe el nombre del responsable.");
-  const key=workerKey(name),existing=staffCache.find(row=>row.nameKey===key);
-  if(existing){if(existing.active===false)return showToast("Ese responsable está inactivo. Actívalo en la lista.");return showToast("Ese responsable ya está registrado.");}
-  const now=new Date().toISOString(),row={id:uid(),name,nameKey:key,active:true,createdAt:now,lastUsedAt:null,audit:[{action:"Alta",at:now,by:$("#workerInput").value.trim()||"Administración local"}]};
-  await put("staff",row);$("#staffNameInput").value="";await refreshAll();showToast("Responsable agregado a este celular.");
-}
-async function staffAction(event){
-  const button=event.target.closest("[data-staff-edit],[data-staff-toggle],[data-staff-export]");if(!button)return;
-  if(button.hasAttribute("data-staff-export")){exportWorkerExcel(button.dataset.staffExport);return;}
-  const person=staffCache.find(row=>row.id===button.dataset.staffEdit||row.id===button.dataset.staffToggle);if(!person)return;
-  const actor=$("#workerInput").value.trim()||"Administración local",now=new Date().toISOString();
-  if(button.hasAttribute("data-staff-edit")){
-    const name=prompt("Nuevo nombre del responsable:",person.name);if(name===null)return;
-    const clean=name.trim().replace(/\s+/g," ").slice(0,70);if(!clean)return showToast("El nombre no puede quedar vacío.");
-    const key=workerKey(clean);if(staffCache.some(row=>row.id!==person.id&&row.nameKey===key))return showToast("Ya existe un responsable con ese nombre.");
-    await put("staff",{...person,name:clean,nameKey:key,updatedAt:now,audit:[...(person.audit||[]),{action:"Cambio de nombre",at:now,by:actor}]});
-    if(workerKey($("#workerInput").value)===person.nameKey){$("#workerInput").value=clean;await setWorker(clean);}
-    await refreshAll();showToast("Nombre actualizado. El historial anterior conserva el nombre registrado en cada movimiento.");
-  }else{
-    const active=person.active===false;
-    if(!confirm(active?`¿Activar a ${person.name}?`:`¿Desactivar a ${person.name}? No se borrará su historial.`))return;
-    await put("staff",{...person,active,updatedAt:now,audit:[...(person.audit||[]),{action:active?"Activación":"Desactivación",at:now,by:actor}]});
-    if(!active&&workerKey($("#workerInput").value)===person.nameKey){$("#workerInput").value="";await setWorker("");}
-    await refreshAll();showToast(active?"Responsable activado.":"Responsable desactivado; su historial se conserva.");
-  }
 }
 async function ensureInventory(month) {
   let inventory = await get("inventories",month);
@@ -248,7 +147,6 @@ async function init() {
     activeMonth = monthNow();
     $("#monthInput").value = activeMonth;
     $("#workerInput").value = await getWorker();
-    await seedLocalStaff();
     await ensureInventory(activeMonth);
     deviceId=(await get("settings","deviceId"))?.value||uid();
     await put("settings",{key:"deviceId",value:deviceId});
@@ -276,7 +174,7 @@ function bindEvents() {
     $$(".tab").forEach(x => x.classList.toggle("active", x===btn));
     $$(".view").forEach(x => x.classList.toggle("active", x.id===btn.dataset.view));
     if (btn.dataset.view!=="countView") {stopScan();closeProductSuggestions();}
-    if (["reportView","withdrawView","teamView"].includes(btn.dataset.view)) queue.then(refreshAll);
+    if (["reportView","withdrawView"].includes(btn.dataset.view)) queue.then(refreshAll);
   }));
   $("#monthInput").addEventListener("change", async e => {
     if(!canLeaveDraft()){e.target.value=activeMonth;return;}
@@ -290,14 +188,12 @@ function bindEvents() {
   });
   $("#workerInput").addEventListener("change", async e => {
     try{
-      await setWorker(e.target.value.trim());
+      await setWorker(e.target.value);
       e.target.value=await getWorker();
-      staffCache=await all("staff");renderWorkerOptions();renderTeam();renderCaption();
+      renderCaption();
       showToast("Responsable actualizado.");
     }catch(error){showToast(error.message||"No se pudo actualizar el responsable.");}
   });
-  $("#staffForm").addEventListener("submit",addStaff);
-  $("#staffList").addEventListener("click",staffAction);
   $("#productSearch").addEventListener("input", () => {
     if(!canLeaveDraft()){$("#productSearch").value="";return;}
     // Al iniciar otra búsqueda, exigir que se elija una coincidencia nueva evita
@@ -374,10 +270,9 @@ function setCondition(condition) {
 function renderCaption(){ $('#inventoryCaption').textContent=`· ${monthLabel(activeMonth)} · ${$('#workerInput').value.trim()||'Sin responsable'}`; }
 async function refreshAll() {
   const month=activeMonth;
-  const [products,allMs,withdrawals,inv,staff] = await Promise.all([all("products"),all("movements"),all("withdrawals"),ensureInventory(month),all("staff")]);
+  const [products,allMs,withdrawals,inv] = await Promise.all([all("products"),all("movements"),all("withdrawals"),ensureInventory(month)]);
   if(month!==activeMonth)return;
-  productsCache=products;allMovementsCache=allMs;rawMovements=allMs.filter(m=>m.month===month);movementsCache=activeRecords(rawMovements);withdrawalsCache=withdrawals;inventoryCache=inv;staffCache=staff.sort((a,b)=>a.name.localeCompare(b.name,"es"));
-  renderWorkerOptions();renderTeam();
+  productsCache=products;allMovementsCache=allMs;rawMovements=allMs.filter(m=>m.month===month);movementsCache=activeRecords(rawMovements);withdrawalsCache=withdrawals;inventoryCache=inv;
   renderProductSelect(products);renderRecent(movementsCache);filterCatalog();renderSummary(movementsCache);renderRecentProducts();renderCaption();renderV3();
 }
 function codeKey(v){return String(v??'').trim().toLowerCase();}
@@ -538,10 +433,9 @@ function confirmDraft(){
  return runQueued(async()=>{
   let saved=false;
   try{
-   const staffProfile=await ensureStaffProfile(worker);worker=staffProfile.name;
    await mutateLedger(month, ({ms,ws,store})=>{
     if(ms.some(m=>m.id===id))return;
-    const movement={id,month,productId,deviceId,workerId:staffProfile.id,brand:p.brand,name:p.name,grammage:p.grammage,code:p.code||'',barcode:p.barcode||'',condition,quantity,presentation,units,worker,zone,note,createdAt:new Date().toISOString(),correction:units<0};
+    const movement={id,month,productId,deviceId,brand:p.brand,name:p.name,grammage:p.grammage,code:p.code||'',barcode:p.barcode||'',condition,quantity,presentation,units,worker,zone,note,createdAt:new Date().toISOString(),correction:units<0};
     validateLedger([...ms,movement],ws);store.add(movement);
    });
    // Volver al buscador solo cuando IndexedDB haya confirmado la transacción.
@@ -646,10 +540,9 @@ async function productListAction(event) {
 }
 async function removeMovementsSafely(ids,month,reason){
  const wanted=new Set(ids),worker=requiredWorker();if(!worker)throw Error('Indica el responsable.');
- const staffProfile=await ensureStaffProfile(worker);
  let count=0;await mutateLedger(month,({ms,ws,store})=>{
   const chosen=ms.filter(m=>m.month===month&&wanted.has(m.id)&&!m.annulledAt);count=chosen.length;
-  const updates=new Map(chosen.map(m=>[m.id,{...m,annulledAt:new Date().toISOString(),annulledBy:worker,annulReason:reason,audit:[...(m.audit||[]),{action:'Anulación',reason,worker,workerId:staffProfile.id,at:new Date().toISOString()}]}]));
+  const updates=new Map(chosen.map(m=>[m.id,{...m,annulledAt:new Date().toISOString(),annulledBy:worker,annulReason:reason,audit:[...(m.audit||[]),{action:'Anulación',reason,worker,at:new Date().toISOString()}]}]));
   validateLedger(ms.map(m=>updates.get(m.id)||m),ws);updates.forEach(m=>store.put(m));
  });selectedMovementIds.clear();await refreshAll();showToast(`${count} registro(s) anulado(s).`);
 }
@@ -726,28 +619,7 @@ async function exportExcel(){
  const stock=[['Código','Marca','Producto','Gramaje','Condición','Saldo inicial','Ingresos del mes','Retiros del mes','Saldo pendiente']];
  stockRows().forEach(r=>stock.push([r.code,r.brand,r.name,r.grammage,conditionLabel(r.condition),r.opening,r.added,r.removed,r.balance]));
  const log=[['Fecha','Acción','Responsable','Motivo']];(inventoryCache?.audit||[]).forEach(a=>log.push([a.at,a.action,a.worker,a.reason]));
- const byWorker=[['Responsable','Solo vencidos','Solo rotos','Ambos','Total','Conteos','Productos distintos','Retiros del mes']];
- const workerProfiles=[...staffCache];
- workerProfiles.forEach(person=>{const s=staffStats(person);byWorker.push([person.name,s.totals.expired,s.totals.broken,s.totals.both,s.totals.total,s.entries,s.products,s.withdrawals]);});
- downloadBlob(X.workbook([{name:'Resumen',rows:sum,header:4,total:sum.length,widths:[20,24,30,15,18,18,15,18]},{name:'Por responsable',rows:byWorker,header:1,widths:[28,18,18,15,18,14,20,20]},{name:'Movimientos',rows:detail,header:1,widths:[23,22,20,18,24,13,16,13,17,15,16,30,22,24,18,35,40,40,16,60]},{name:'Retiros',rows:withdrawals,header:1,widths:[25,22,18,30,15,16,15,36,18,16,30,40,60]},{name:'Saldo',rows:stock,header:1,widths:[18,20,30,15,18,18,18,18,18]},{name:'Cierres',rows:log,header:1,widths:[25,20,24,40]}]),`Venciditos_${activeMonth}.xlsx`);showToast('Excel .xlsx descargado con resumen por responsable.');
-}
-
-async function exportWorkerExcel(id){
- await queue;await refreshAll();
- const person=staffCache.find(row=>row.id===id)||staffCache.find(row=>row.name===id);
- const worker=person?.name||String(id||"").trim();if(!worker)return;
- const belongs=row=>person?(row.workerId===person.id||(!row.workerId&&workerKey(row.worker)===person.nameKey)):row.worker===worker;
- const rowsMov=movementsCache.filter(belongs),allRows=rawMovements.filter(belongs);
- const rows=aggregate(rowsMov),t=totals(rowsMov);
- const summary=[["VENCIDITOS · INVENTARIO INDIVIDUAL"],["Mes",monthLabel(activeMonth)],["Responsable",worker],["Código interno","Marca","Producto","Gramaje","Solo vencidos","Solo rotos","Ambos","Total"]];
- rows.forEach((r,i)=>summary.push([r.code,r.brand,r.name,r.grammage,r.expired,r.broken,r.both,{f:`SUM(E${i+5}:G${i+5})`,v:r.total}]));
- const end=summary.length;summary.push(["TOTAL","","","",rows.length?{f:`SUM(E5:E${end})`,v:t.expired}:t.expired,rows.length?{f:`SUM(F5:F${end})`,v:t.broken}:t.broken,rows.length?{f:`SUM(G5:G${end})`,v:t.both}:t.both,rows.length?{f:`SUM(H5:H${end})`,v:t.total}:t.total]);
- const detail=[["Fecha y hora","Responsable","Código","Marca","Producto","Gramaje","Condición","Cantidad","Presentación","Unidades","Estado","Motivo anulación","Zona / saco","Observación","ID movimiento"]];
- allRows.sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).forEach(m=>detail.push([new Date(m.createdAt).toLocaleString("es-PE"),m.worker,movementCode(m),m.brand,m.name,m.grammage,conditionLabel(m.condition),m.quantity,presentationLabel(m.presentation),m.units,m.annulledAt?"Anulado":"Vigente",m.annulReason||"",m.zone||"",m.note||"",m.id]));
- const withdrawals=[["Fecha y hora","Responsable","Código","Producto","Gramaje","Condición","Unidades","Motivo / destino","Zona","Estado","Motivo anulación","ID"]];
- withdrawalsCache.filter(w=>w.month===activeMonth&&belongs(w)).forEach(w=>withdrawals.push([w.createdAt,w.worker,w.code||"",brandProductLabel(w.brand,w.name),w.grammage,conditionLabel(w.condition),w.units,w.reason,w.zone||"",w.annulledAt?"Anulado":"Vigente",w.annulReason||"",w.id]));
- downloadBlob(X.workbook([{name:"Resumen",rows:summary,header:4,total:summary.length,widths:[20,24,30,15,18,18,15,18]},{name:"Movimientos",rows:detail,header:1,widths:[23,22,20,18,24,13,16,13,17,15,16,30,18,35,40]},{name:"Retiros",rows:withdrawals,header:1,widths:[25,22,18,30,15,16,15,36,18,16,30,40]}]),`Venciditos_${activeMonth}_${worker.replace(/[^a-z0-9]+/gi,"_")}.xlsx`);
- showToast(`Excel individual de ${worker} descargado.`);
+ downloadBlob(X.workbook([{name:'Resumen',rows:sum,header:4,total:sum.length,widths:[20,24,30,15,18,18,15,18]},{name:'Movimientos',rows:detail,header:1,widths:[23,22,20,18,24,13,16,13,17,15,16,30,22,24,18,35,40,40,16,60]},{name:'Retiros',rows:withdrawals,header:1,widths:[25,22,18,30,15,16,15,36,18,16,30,40,60]},{name:'Saldo',rows:stock,header:1,widths:[18,20,30,15,18,18,18,18,18]},{name:'Cierres',rows:log,header:1,widths:[25,20,24,40]}]),`Venciditos_${activeMonth}.xlsx`);showToast('Excel .xlsx descargado.');
 }
 
 function downloadBlob(blob,filename) {
@@ -760,7 +632,7 @@ async function exportBackup() {
   const data={
     app:"Venciditos",schemaVersion:3,exportedAt:new Date().toISOString(),
     products:await all("products"),inventories:await all("inventories"),
-    movements:await all("movements"),withdrawals:await all("withdrawals"),staff:await all("staff"),settings:await all("settings"),draft:readDraft()
+    movements:await all("movements"),withdrawals:await all("withdrawals"),settings:await all("settings"),draft:readDraft()
   };
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),`Venciditos_respaldo_${new Date().toISOString().slice(0,10)}.json`);
   showToast("Copia de seguridad descargada.");
@@ -777,7 +649,7 @@ async function restoreBackup(event) {
     if(!data.products.every(p=>p&&typeof p.id==='string'&&typeof p.brand==='string'&&typeof p.name==='string'&&typeof p.grammage==='string'&&Number.isSafeInteger(p.unitsPerPack)&&p.unitsPerPack>0&&Number.isSafeInteger(p.packsPerCase)&&p.packsPerCase>0)||!data.movements.every(m=>m&&typeof m.id==='string'&&typeof m.month==='string'&&typeof m.productId==='string'&&typeof m.createdAt==='string'&&typeof m.brand==='string'&&typeof m.name==='string'&&typeof m.grammage==='string'&&conditions.includes(m.condition)&&Number.isSafeInteger(m.units)&&(m.units>0||(m.units<0&&m.correction===true))))throw Error('Respaldo con registros inválidos.');
     const ws=data.withdrawals||[];if(!Array.isArray(ws)||!ws.every(w=>w&&typeof w.id==='string'&&typeof w.productId==='string'&&/^\d{4}-\d{2}$/.test(w.month)&&conditions.includes(w.condition)&&Number.isSafeInteger(w.units)&&w.units>0))throw Error('Retiros inválidos en el respaldo.');
     const staffRows=Array.isArray(data.staff)?data.staff:[];
-    if(!staffRows.every(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&typeof s.nameKey==='string'&&typeof s.active==='boolean'))throw Error('Equipo inválido en el respaldo.');
+    if(!staffRows.every(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&typeof s.nameKey==='string'&&typeof s.active==='boolean'))throw Error('Datos antiguos inválidos en el respaldo.');
     validateLedger(data.movements,ws);
     const tx=db.transaction(names,'readwrite');const done=new Promise((res,rej)=>{tx.oncomplete=res;tx.onabort=tx.onerror=()=>rej(tx.error||Error('Restauración cancelada'));});
     try{for(const n of names){const st=tx.objectStore(n);st.clear();const rows=n==="staff"?staffRows:(data[n]||[]);for(const row of rows)st.add(row);} }catch(err){tx.abort();await done.catch(()=>{});throw err;}await done;
@@ -786,7 +658,6 @@ async function restoreBackup(event) {
     deviceId=(await get('settings','deviceId'))?.value||uid();await put('settings',{key:'deviceId',value:deviceId});
     await ensureInventory(activeMonth);
     $("#workerInput").value=await getWorker();
-    if(!staffRows.length)await seedLocalStaff();
     aliases=(await get("settings","voiceAliases"))?.value||{};renderAliases();
     await refreshAll();await loadDraft();
     showToast("Respaldo restaurado correctamente.");
@@ -880,7 +751,7 @@ async function importCatalog(e){const f=e.target.files?.[0],status=$('#importSta
 
 // V3 extension
 // V3: all changes affecting stock use the same IndexedDB transaction.
-function requiredWorker(){const w=$('#workerInput').value.trim();if(!w){$('.inventory-settings').open=true;$('#workerInput').focus();showToast('Escribe el nombre del responsable.');return "";}const person=staffCache.find(row=>row.nameKey===workerKey(w));if(person&&person.active===false){showToast('Este responsable está desactivado. Actívalo desde Equipo.');return "";}return person?.name||w;}
+function requiredWorker(){const w=$('#workerInput').value.trim().replace(/\s+/g,' ').slice(0,70);if(!w){$('.inventory-settings').open=true;$('#workerInput').focus();showToast('Escribe el nombre del responsable.');return "";}return w;}
 function askReason(msg){const value=prompt(msg);if(value===null)return '';const reason=value.trim().slice(0,250);if(!reason)showToast('El motivo es obligatorio.');return reason;}
 function ledgerKey(m){return JSON.stringify([m.productId,m.condition]);}
 function validateLedger(ms,ws){
@@ -933,15 +804,15 @@ function renderV3(){
 }
 async function toggleMonth(){
  if(!canLeaveDraft())return;const worker=requiredWorker();if(!worker)return;const month=activeMonth,wasClosed=isClosed(),reason=wasClosed?askReason('Motivo para reabrir el mes:'):'Cierre de inventario';if(!reason||!confirm(`${wasClosed?'¿Reabrir':'¿Cerrar'} ${monthLabel(month)}?`))return;
- return runQueued(async()=>{const staffProfile=await ensureStaffProfile(worker);const tx=db.transaction('inventories','readwrite'),done=transactionDone(tx),store=tx.objectStore('inventories');const inv=await requestPromise(store.get(month));if((inv?.status==='closed')!==wasClosed){await done;throw Error('El estado del mes cambió. Recarga la aplicación.');}store.put({...inv,month,status:wasClosed?'open':'closed',audit:[...(inv?.audit||[]),{at:new Date().toISOString(),action:wasClosed?'Reapertura':'Cierre',worker,workerId:staffProfile.id,reason}]});await done;await refreshAll();showToast(wasClosed?'Mes reabierto.':'Mes cerrado.');});
+ return runQueued(async()=>{const tx=db.transaction('inventories','readwrite'),done=transactionDone(tx),store=tx.objectStore('inventories');const inv=await requestPromise(store.get(month));if((inv?.status==='closed')!==wasClosed){await done;throw Error('El estado del mes cambió. Recarga la aplicación.');}store.put({...inv,month,status:wasClosed?'open':'closed',audit:[...(inv?.audit||[]),{at:new Date().toISOString(),action:wasClosed?'Reapertura':'Cierre',worker,reason}]});await done;await refreshAll();showToast(wasClosed?'Mes reabierto.':'Mes cerrado.');});
 }
 function confirmWithdrawal(){
  if(!canLeaveDraft()||isClosed())return;const worker=requiredWorker();if(!worker)return;const month=activeMonth,r=stockRows().find(r=>r.key===$('#withdrawProduct').value),units=Number($('#withdrawQty').value),reason=$('#withdrawReason').value.trim(),zone=$('#withdrawZone').value.trim();if(!r||!Number.isSafeInteger(units)||units<1||units>r.balance||!reason)return showToast('Selecciona producto, cantidad disponible y motivo.');if(!confirm(`¿Retirar ${units} unidades de ${brandProductLabel(r.brand,r.name)} · ${r.grammage} (${conditionLabel(r.condition)})?`))return;
- const baseWithdrawal={id:uid(),month,productId:r.productId,brand:r.brand,name:r.name,grammage:r.grammage,code:r.code,condition:r.condition,units,reason,zone,worker,deviceId,createdAt:new Date().toISOString()};$('#withdrawBtn').disabled=true;return runQueued(async()=>{try{const staffProfile=await ensureStaffProfile(worker);const w={...baseWithdrawal,worker:staffProfile.name,workerId:staffProfile.id};await mutateLedger(month,({ms,ws,withdrawStore})=>{validateLedger(ms,[...ws,w]);withdrawStore.add(w);});$('#withdrawQty').value='';$('#withdrawReason').value='';$('#withdrawZone').value='';await refreshAll();showToast('Retiro confirmado.');}finally{renderWithdrawAvailable();}});
+ const baseWithdrawal={id:uid(),month,productId:r.productId,brand:r.brand,name:r.name,grammage:r.grammage,code:r.code,condition:r.condition,units,reason,zone,worker,deviceId,createdAt:new Date().toISOString()};$('#withdrawBtn').disabled=true;return runQueued(async()=>{try{const w=baseWithdrawal;await mutateLedger(month,({ms,ws,withdrawStore})=>{validateLedger(ms,[...ws,w]);withdrawStore.add(w);});$('#withdrawQty').value='';$('#withdrawReason').value='';$('#withdrawZone').value='';await refreshAll();showToast('Retiro confirmado.');}finally{renderWithdrawAvailable();}});
 }
 function changeRecordState(type,id,restore){
  if(!canLeaveDraft()||isClosed())return;const worker=requiredWorker();if(!worker)return;const month=activeMonth,reason=askReason(restore?'Motivo para recuperar el registro:':'Motivo para anular el retiro:');if(!reason||!confirm(restore?'¿Recuperar este registro?':'¿Anular este retiro?'))return;
- return runQueued(async()=>{const staffProfile=await ensureStaffProfile(worker);await mutateLedger(month,({ms,ws,store,withdrawStore})=>{const list=type==='movements'?ms:ws,record=list.find(m=>m.id===id&&m.month===month);if(!record||Boolean(record.annulledAt)!==restore)throw Error('El registro cambió. Recarga la aplicación.');const next={...record,audit:[...(record.audit||[]),{action:restore?'Recuperación':'Anulación',reason,worker,workerId:staffProfile.id,at:new Date().toISOString()}]};if(restore){delete next.annulledAt;delete next.annulledBy;delete next.annulReason;}else{next.annulledAt=new Date().toISOString();next.annulledBy=worker;next.annulReason=reason;}const updated=list.map(m=>m.id===id?next:m);validateLedger(type==='movements'?updated:ms,type==='withdrawals'?updated:ws);(type==='movements'?store:withdrawStore).put(next);});await refreshAll();showToast(restore?'Registro recuperado.':'Retiro anulado.');});
+ return runQueued(async()=>{await mutateLedger(month,({ms,ws,store,withdrawStore})=>{const list=type==='movements'?ms:ws,record=list.find(m=>m.id===id&&m.month===month);if(!record||Boolean(record.annulledAt)!==restore)throw Error('El registro cambió. Recarga la aplicación.');const next={...record,audit:[...(record.audit||[]),{action:restore?'Recuperación':'Anulación',reason,worker,at:new Date().toISOString()}]};if(restore){delete next.annulledAt;delete next.annulledBy;delete next.annulReason;}else{next.annulledAt=new Date().toISOString();next.annulledBy=worker;next.annulReason=reason;}const updated=list.map(m=>m.id===id?next:m);validateLedger(type==='movements'?updated:ms,type==='withdrawals'?updated:ws);(type==='movements'?store:withdrawStore).put(next);});await refreshAll();showToast(restore?'Registro recuperado.':'Retiro anulado.');});
 }
 
 init();

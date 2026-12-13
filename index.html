@@ -35,7 +35,7 @@
       </label>
       <label class="field compact">
         <span>Responsable del conteo</span>
-        <input id="workerInput" type="text" maxlength="70" list="workerOptions" placeholder="Nombre del trabajador" autocomplete="off"><datalist id="workerOptions"></datalist><small class="hint">Puedes elegir un responsable registrado o escribir uno nuevo.</small>
+        <input id="workerInput" type="text" maxlength="70" placeholder="Nombre de quien realiza el conteo" autocomplete="off"><small class="hint">Escribe el nombre libremente; no necesitas registrar trabajadores.</small>
       </label>
     </section></details>
 
@@ -48,7 +48,7 @@
     <div id="monthState" class="month-state" role="status">Mes abierto</div><nav class="tabs" aria-label="Secciones">
       <button class="tab active" data-view="countView" type="button">Conteo</button>
       <button class="tab" data-view="productsView" type="button">Catálogo</button>
-      <button class="tab" data-view="withdrawView" type="button">Retiros</button><button class="tab" data-view="reportView" type="button">Historial</button><button class="tab" data-view="teamView" type="button">Equipo</button>
+      <button class="tab" data-view="withdrawView" type="button">Retiros</button><button class="tab" data-view="reportView" type="button">Historial</button>
     </nav>
 
     <section id="countView" class="view active">
@@ -125,27 +125,6 @@
       <label class="field"><span>Buscar en catálogo</span><input id="catalogSearch" type="search" placeholder="Nombre, gramaje o código"></label><div id="productList" class="product-list"></div>
     </section>
 
-    <section id="teamView" class="view">
-      <div class="section-heading"><div><p class="eyebrow">RESPONSABLES DEL DISPOSITIVO</p><h2>Equipo de este celular</h2></div><span id="staffCount" class="count-pill">0 responsables</span></div>
-      <div class="panel team-intro">
-        <p class="muted">Registra quién realiza cada conteo y consulta su actividad del mes seleccionado. Los nombres se guardan en este celular y se incluyen en el respaldo y en el Excel.</p>
-        <div class="team-kpis"><div><small>Responsables activos</small><strong id="staffActiveCount">0</strong></div><div><small>Mes consultado</small><strong id="teamMonthLabel">—</strong></div></div>
-      </div>
-      <div class="panel">
-        <h3>Agregar responsable</h3>
-        <form id="staffForm" class="staff-form">
-          <label class="field grow"><span>Nombre o alias</span><input id="staffNameInput" maxlength="70" placeholder="Ej. Juan Pérez" autocomplete="off" required></label>
-          <button type="submit" class="btn primary">+ Agregar</button>
-        </form>
-        <p class="hint">Si escribes un nombre nuevo en «Responsable del conteo», también se añadirá automáticamente a esta lista.</p>
-      </div>
-      <div class="panel">
-        <div class="section-heading"><div><h2>Responsables registrados</h2><p class="hint">Actividad del mes seleccionado.</p></div></div>
-        <div id="staffList" class="staff-list"><p class="empty">Cargando equipo…</p></div>
-      </div>
-      <div class="warning"><strong>Almacenamiento local:</strong> esta lista pertenece a este celular. No se sincroniza con otros teléfonos ni funciona como inicio de sesión con PIN. Cada dispositivo conserva sus propios conteos y responsables.</div>
-    </section>
-
     <section id="withdrawView" class="view">
       <div class="section-heading"><div><p class="eyebrow">SALIDAS DEL ALMACÉN</p><h2>Retiros</h2></div></div>
       <div class="panel stock-panel"><p class="eyebrow">SALDO AL MES SELECCIONADO</p><div class="stock-number" id="stockTotal">0</div><p class="hint">Unidades pendientes de retirar, incluyendo meses anteriores. No vuelvas a inventariar estas mismas unidades. Los conteos anteriores sin retiros registrados se consideran aún pendientes: verifica el saldo físico antes de usar este módulo.</p><div class="stock-grid"><div><small>Saldo inicial</small><b id="stockOpening">0</b></div><div><small>Ingresos del mes</small><b id="stockAdded">0</b></div><div><small>Retiros del mes</small><b id="stockRemoved">0</b></div></div></div>
@@ -180,7 +159,7 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 3.1.0 · Equipo local</footer>
+    <footer class="footer">Venciditos · Versión 3.1.1 · Inventario local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
