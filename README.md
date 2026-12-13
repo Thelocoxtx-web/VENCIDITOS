@@ -1,50 +1,22 @@
-# Venciditos 2.3 — búsqueda desplegable del catálogo oficial
+# Venciditos 2.4 — confirmación de conteo y eliminación múltiple
 
-Esta actualización conserva el catálogo oficial de 62 productos y agrega un buscador tipo autocompletar para el conteo.
+## Conteo
+- Selecciona un producto por nombre, gramaje o código, como antes.
+- Los botones +1, +5, +10 y −1 preparan una cantidad pendiente. Los totales de inventario y el Excel solo incluyen cantidades confirmadas.
+- Cantidad manual y conversiones verificadas de paquetes/cajas también preparan el conteo. El botón único Confirmar guarda el movimiento. Cancelar descarta la cantidad pendiente.
+- Antes de cambiar de producto, mes, condición o pantalla, confirma o cancela. El contador muestra la cantidad pendiente y el acumulado confirmado. No se permite un acumulado negativo. Los borradores no confirmados no se conservan al cerrar la aplicación; el navegador puede mostrar un aviso al salir.
+- Voz, texto y escáner conservan su función. Un comando de voz prepara una cantidad que debe confirmarse. El reconocimiento y la cámara dependen de la compatibilidad del teléfono.
 
-## Novedad principal: lista desplegable
+## Detalle de movimientos
+- Muestra todos los movimientos del mes, agrupados por producto (ya no solo los últimos 15).
+- Marca movimientos individuales, productos completos o todos los movimientos del mes. Pulsa Eliminar seleccionados y confirma. La eliminación es atómica y recalcula totales. Si dejaría un saldo negativo, incluye las correcciones correspondientes.
+- No elimina productos del catálogo ni registros de otros meses. No se puede deshacer una eliminación en bloque; conserva una copia JSON antes de borrar.
 
-- Al escribir una marca (por ejemplo, `Lays`), aparece una lista desplegable con todos los productos que coinciden con esa marca.
-- Al escribir parte del nombre, gramaje o código interno, la lista se filtra en tiempo real.
-- Cada opción muestra nombre del producto, marca, gramaje y código interno.
-- Los resultados se ordenan priorizando el código exacto y luego la marca coincidente.
-- El usuario debe tocar una opción para seleccionarla; no se selecciona automáticamente un resultado único.
-- Se puede navegar por la lista con las flechas del teclado y confirmar con Enter; Escape cierra la lista.
-- Al iniciar una búsqueda nueva, se limpia la selección anterior para evitar contar accidentalmente el producto equivocado.
-
-## Catálogo y datos
-
-- Se conserva el catálogo oficial de 62 productos y sus códigos.
-- La selección del desplegable actualiza el contador existente.
-- Se mantienen los registros, historial y base IndexedDB local. No se modifica el nombre ni la versión de la base de datos.
-- Cada celular mantiene su inventario independiente; no hay sincronización entre teléfonos.
-
-## Actualización
-
-1. En cada celular, descarga una copia de seguridad desde `Resumen y Excel`.
-2. Descomprime el ZIP.
-3. En GitHub, abre el repositorio `VENCIDITOS` y usa **Add file → Upload files**.
-4. Sube los 11 archivos de este ZIP directamente a la raíz y confirma con **Commit changes**.
-5. Espera que GitHub Pages termine el despliegue.
-6. Abre Venciditos con Internet y recarga. El pie debe indicar `Versión 2.3 · Búsqueda desplegable`.
-7. No desinstales la aplicación ni borres los datos del sitio.
+## Instalación / actualización
+1. Descarga una copia JSON desde Resumen y Excel en cada celular.
+2. Descomprime el ZIP y sube los 11 archivos directamente a la raíz de tu repositorio VENCIDITOS mediante Add file > Upload files > Commit changes.
+3. Cuando GitHub Pages complete el despliegue, abre el mismo enlace con Internet y recarga. Comprueba el pie: Versión 2.4 · Confirmación de conteo.
+4. No borres datos de Chrome ni desinstales. Se conserva la base IndexedDB, catálogo oficial y movimientos anteriores. Cada teléfono mantiene su inventario independiente.
 
 ## Prueba sugerida
-
-En `Contar`, escribe `Lays`. Debe aparecer una lista con las 16 fichas Lay's disponibles en el catálogo, cada una con su variedad, gramaje y código. Toca una para cargarla en el contador. Después prueba una búsqueda por código interno.
-
-## Archivos
-
-- `index.html`
-- `styles-23.css`
-- `app-23.js`
-- `excel.js`
-- `catalog.json`
-- `sw.js`
-- `manifest.json`
-- `icon.svg`, `icon-192.png`, `icon-512.png`
-- `README.md`
-
-
-## Actualización 2.3.2
-Corrige la función de limpieza del comando de voz que faltaba y detenía el evento input. Lista en el flujo normal bajo el campo, desde la primera letra, con número de coincidencias y selección por toque. Conserva la misma base IndexedDB y el catálogo oficial. Subir los 11 archivos a la raíz del repositorio. No eliminar los datos del sitio.
+Busca Lays; selecciona una ficha; pulsa +5 y +1. Comprueba que el total confirmado no cambie hasta pulsar Confirmar. Agrega otro producto y prueba eliminar ambos desde Detalle de movimientos. Usa un mes de prueba antes del inventario oficial.

@@ -7,7 +7,7 @@
   <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles-232.css">
+  <link rel="stylesheet" href="./styles-24.css">
   <title>Venciditos | Inventario de mermas</title>
 </head>
 <body>
@@ -74,22 +74,24 @@
           <div id="counterName" class="counter-name">Selecciona un producto</div>
           <div id="counterMeta" class="counter-meta"></div>
           <div id="counterValue" class="counter-value" aria-live="polite">0</div>
-          <div id="counterCondition" class="counter-label">Unidades vencidas</div>
+          <div id="counterCondition" class="counter-label">Unidades vencidas por confirmar</div>
+          <div id="confirmedBalance" class="confirmed-balance">Acumulado confirmado: 0</div>
           <div class="counter-controls"><button type="button" data-direct="-1" aria-label="Restar una unidad">−1</button><button type="button" data-direct="1" class="plus-main" aria-label="Sumar una unidad">+1</button></div>
           <div class="quick-buttons"><button type="button" data-direct="5">+5</button><button type="button" data-direct="10">+10</button><button id="openAdvanced" type="button">Cantidad / caja</button></div>
         </div>
         <details id="advancedPanel" class="subdetails"><summary>Cantidad manual, paquetes y cajas</summary>
           <div class="selected-product" id="selectedProductInfo"></div>
-          <div class="count-row"><label class="field grow"><span>Cantidad</span><input id="quantityInput" type="number" inputmode="numeric" min="1" step="1" value="1"></label><label class="field grow"><span>Presentación</span><select id="presentationSelect"><option value="unit">Unidad</option><option value="pack">Paquete</option><option value="case">Caja</option></select></label></div>
+          <div class="count-row"><label class="field grow"><span>Cantidad</span><input id="quantityInput" type="number" inputmode="numeric" min="0" step="1" value="0"></label><label class="field grow"><span>Presentación</span><select id="presentationSelect"><option value="unit">Unidad</option><option value="pack">Paquete</option><option value="case">Caja</option></select></label></div>
           <p id="conversionPreview" class="conversion" aria-live="polite"></p>
-          <button id="addMovementBtn" class="btn primary full" type="button">Registrar cantidad</button>
-        </details>
+          </details>
+        <div class="confirm-area"><button id="addMovementBtn" class="btn primary full confirm-count" type="button" disabled>✓ Confirmar conteo</button><button id="cancelDraftBtn" class="btn secondary full" type="button" disabled>Cancelar cantidad pendiente</button></div>
+        <p id="draftStatus" class="draft-status" role="status">Selecciona un producto y cuenta. Confirma para guardar.</p>
         <button id="undoBtn" class="btn secondary full" type="button">↶ Deshacer último registro</button>
-        <p id="saveStatus" class="hint" role="status">Cada toque suma o resta una bolsita y se guarda en este celular.</p>
+        <p id="saveStatus" class="hint" role="status">Solo los conteos confirmados se guardan en este celular.</p>
       </div>
-      <div class="section-heading"><div><h2>Productos recientes</h2><p class="hint">Suma directamente sin volver a buscar.</p></div></div>
+      <div class="section-heading"><div><h2>Productos recientes</h2><p class="hint">Elige un producto reciente o usa +1 para preparar su conteo.</p></div></div>
       <div id="recentProducts" class="recent-products"></div>
-      <details class="panel history-panel"><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div id="recentMovements" class="movement-list"></div></details>
+      <details class="panel history-panel"><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div class="bulk-tools"><label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos del mes</label><div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Eliminar seleccionados</button></div><p class="hint">Marca un producto completo o movimientos individuales. Solo se eliminan registros de este mes.</p></div><div id="recentMovements" class="movement-list"></div></details>
     </section>
 
     <section id="productsView" class="view">
@@ -145,11 +147,11 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 2.3.2 · Búsqueda en vivo</footer>
+    <footer class="footer">Venciditos · Versión 2.4 · Confirmación de conteo</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./excel.js"></script>
-  <script src="./app-232.js"></script>
+  <script src="./app-24.js"></script>
 </body>
 </html>
