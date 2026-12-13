@@ -169,13 +169,18 @@ async function init() {
 }
 
 function bindEvents() {
-  $$(".tab").forEach(btn => btn.addEventListener("click", () => {
-    if(btn.dataset.view!=="countView"&&!canLeaveDraft())return;
-    $$(".tab").forEach(x => x.classList.toggle("active", x===btn));
-    $$(".view").forEach(x => x.classList.toggle("active", x.id===btn.dataset.view));
-    if (btn.dataset.view!=="countView") {stopScan();closeProductSuggestions();}
-    if (["reportView","withdrawView"].includes(btn.dataset.view)) queue.then(refreshAll);
-  }));
+  const sectionSelect = $("#sectionSelect");
+  if (sectionSelect) sectionSelect.addEventListener("change", () => {
+    const nextView = sectionSelect.value;
+    const currentView = $$(".view").find(view => view.classList.contains("active"))?.id || "countView";
+    if (nextView !== "countView" && !canLeaveDraft()) {
+      sectionSelect.value = currentView;
+      return;
+    }
+    $$(".view").forEach(view => view.classList.toggle("active", view.id === nextView));
+    if (nextView !== "countView") { stopScan(); closeProductSuggestions(); }
+    if (["reportView", "withdrawView"].includes(nextView)) queue.then(refreshAll);
+  });
   $("#monthInput").addEventListener("change", async e => {
     if(!canLeaveDraft()){e.target.value=activeMonth;return;}
     await queue;

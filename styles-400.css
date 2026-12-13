@@ -461,3 +461,197 @@ button:disabled{opacity:.48;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Navegación desplegable compacta */
+.section-menu{
+  position:sticky;
+  top:68px;
+  z-index:45;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:0 0 18px;
+  padding:9px 12px;
+  border:1px solid #e2eae4;
+  border-radius:15px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 5px 18px rgba(27,52,41,.045);
+  backdrop-filter:blur(12px);
+}
+.section-menu>label{
+  flex:0 0 auto;
+  color:#829188;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:1px;
+}
+.section-select-wrap{
+  position:relative;
+  width:min(100%,380px);
+  min-width:0;
+}
+.section-select-wrap select{
+  appearance:none;
+  -webkit-appearance:none;
+  display:block;
+  width:100%;
+  min-height:43px;
+  padding:10px 42px 10px 13px;
+  border:1px solid #dce8df;
+  border-radius:11px;
+  outline:none;
+  background:#f7faf7;
+  color:#1b6045;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.section-select-wrap select:focus{
+  border-color:#69a88b;
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(37,137,91,.10);
+}
+.section-select-icon{
+  position:absolute;
+  top:50%;
+  right:14px;
+  transform:translateY(-55%);
+  color:#638071;
+  font-size:19px;
+  line-height:1;
+  pointer-events:none;
+}
+@media(max-width:600px){
+  .section-menu{
+    top:58px;
+    gap:9px;
+    margin-bottom:13px;
+    padding:7px 9px;
+    border-radius:12px;
+  }
+  .section-menu>label{font-size:8px;letter-spacing:.75px}
+  .section-select-wrap{flex:1;width:auto}
+  .section-select-wrap select{min-height:42px;font-size:12px}
+}
+
+
+/* VENCIDITOS 4.0.2 · ajuste de legibilidad */
+body{font-size:16px;line-height:1.5}
+.brand strong{font-size:18px}
+.brand small{font-size:12px}
+.local-badge{font-size:12px}
+.eyebrow{font-size:11px}
+.intro h1{font-size:32px}
+.intro .muted{font-size:14px}
+.inventory-settings summary,.subdetails summary,.history-panel summary,.alias-panel summary{font-size:14px}
+#inventoryCaption{font-size:12px}
+.field>span,.search-field>span{font-size:12px}
+.field input,.field select{font-size:16px}
+.hint{font-size:12px}
+.inventory-bar .hint{font-size:12px}
+.stat span{font-size:12px}
+.stat small{font-size:11px}
+.month-state{font-size:11px}
+.section-menu>label{font-size:10px}
+.section-select-wrap select{font-size:14px}
+.section-heading h2{font-size:21px}
+.count-heading h2{font-size:22px}
+.count-pill{font-size:11px}
+.form-panel h3{font-size:17px}
+.condition-btn{font-size:13px}
+.condition-hint{font-size:12px}
+.btn{font-size:13px}
+.search-field input{font-size:17px}
+.product-suggestion strong{font-size:14px}
+.product-suggestion small{font-size:12px}
+.product-suggestion .suggestion-code{font-size:11px}
+.suggestion-count{font-size:11px}
+.counter-name{font-size:21px}
+.counter-meta{font-size:13px}
+.counter-label{font-size:13px}
+.confirmed-balance{font-size:12px}
+.quick-buttons button{font-size:13px}
+.draft-status{font-size:12px}
+.selected-product{font-size:13px}
+.conversion{font-size:13px}
+.recent-product .choose-recent{font-size:13px}
+.recent-product small{font-size:11px}
+.movement-main strong{font-size:13px}
+.movement-main small{font-size:11px}
+.movement-qty small{font-size:10px}
+.bulk-all,.movement-group-head{font-size:13px}
+.bulk-actions span{font-size:12px}
+.product-item strong{font-size:14px}
+.product-item small{font-size:11px}
+.small-btn{font-size:11px}
+.catalog-status{font-size:12px}
+.catalog-editor summary{font-size:14px}
+.import-panel h3,.panel h3{font-size:16px}
+.alias-row{font-size:13px}
+.check-field{font-size:12px}
+.stock-grid small{font-size:11px}
+.stock-row strong{font-size:13px}
+.stock-row small{font-size:11px}
+.weight-chip{font-size:11px}
+.audit-item strong{font-size:13px}
+.audit-item small,.audit-line small{font-size:11px}
+.report-total-row{font-size:13px}
+table{font-size:12px}
+th{font-size:11px}
+.footer{font-size:11px}
+.toast{font-size:13px}
+.empty{font-size:13px}
+
+@media(max-width:760px){
+  .intro h1{font-size:29px}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .brand strong{font-size:16px}
+  .brand small{font-size:11px}
+  .local-badge{font-size:10px}
+  .intro h1{font-size:26px}
+  .intro .muted{font-size:13px}
+  .eyebrow{font-size:10px}
+  .inventory-settings summary{font-size:13px}
+  #inventoryCaption{font-size:10px}
+  .field>span,.search-field>span{font-size:12px}
+  .inventory-bar .hint,.hint{font-size:11px}
+  .stat span{font-size:11px}
+  .stat small{font-size:10px}
+  .month-state{font-size:10px}
+  .section-menu>label{font-size:9px}
+  .section-select-wrap select{font-size:13px}
+  .section-heading h2{font-size:19px}
+  .count-heading h2{font-size:20px}
+  .condition-btn{font-size:12px}
+  .condition-hint{font-size:11px}
+  .search-actions .btn{font-size:12px}
+  .counter-name{font-size:18px}
+  .counter-meta{font-size:11px}
+  .counter-label{font-size:11px}
+  .confirmed-balance{font-size:11px}
+  .quick-buttons button{font-size:11px}
+  .draft-status{font-size:11px}
+  .recent-product .choose-recent{font-size:12px}
+  .recent-product small{font-size:10px}
+  .history-panel summary{font-size:13px}
+  .movement-main strong{font-size:12px}
+  .movement-main small{font-size:10px}
+  .movement-qty strong{font-size:14px}
+  .bulk-all{font-size:11px}
+  .bulk-actions .btn{font-size:11px}
+  .stock-grid small{font-size:10px}
+  .report-total-row{font-size:12px}
+  .footer{font-size:11px}
+}
+@media(max-width:360px){
+  .intro h1{font-size:24px}
+  .local-badge{font-size:9px}
+  .section-menu>label{font-size:9px}
+  .section-select-wrap select{font-size:12px}
+  .condition-btn{font-size:11px}
+  .stat span{font-size:10px}
+}

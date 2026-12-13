@@ -1,7 +1,7 @@
 {
-  "name": "Venciditos 4.0",
+  "name": "Venciditos 4.0.1",
   "short_name": "Venciditos",
-  "description": "Control simple y ordenado de productos vencidos y rotos.",
+  "description": "Control de mermas con navegación por menú desplegable.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

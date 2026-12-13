@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Venciditos 4.0: control simple y ordenado de productos vencidos y rotos.">
+  <meta name="description" content="Venciditos 4.0.2: control simple y ordenado de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles-310.css">
   <link rel="stylesheet" href="./styles-400.css">
-  <title>Venciditos 4.0 | Inventario de mermas</title>
+  <title>Venciditos 4.0.2 | Inventario de mermas</title>
 </head>
 <body>
   <header class="topbar">
@@ -46,10 +46,18 @@
       <article class="stat stat-both"><span>Ambos</span><strong id="totalBoth">0</strong><small>unidades</small></article><article class="stat stat-total"><span>Total registrado</span><strong id="totalAll">0</strong><small>unidades</small></article>
     </section>
 
-    <div id="monthState" class="month-state" role="status">Mes abierto</div><nav class="tabs" aria-label="Secciones">
-      <button class="tab active" data-view="countView" type="button">Conteo</button>
-      <button class="tab" data-view="productsView" type="button">Catálogo</button>
-      <button class="tab" data-view="withdrawView" type="button">Retiros</button><button class="tab" data-view="reportView" type="button">Historial</button>
+    <div id="monthState" class="month-state" role="status">Mes abierto</div>
+    <nav class="section-menu" aria-label="Navegación principal">
+      <label for="sectionSelect">IR A SECCIÓN</label>
+      <div class="section-select-wrap">
+        <select id="sectionSelect" aria-label="Seleccionar sección">
+          <option value="countView" selected>Conteo</option>
+          <option value="productsView">Catálogo</option>
+          <option value="withdrawView">Retiros</option>
+          <option value="reportView">Historial</option>
+        </select>
+        <span class="section-select-icon" aria-hidden="true">⌄</span>
+      </div>
     </nav>
 
     <section id="countView" class="view active">
@@ -161,7 +169,7 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 4.0 · Inventario local</footer>
+    <footer class="footer">Venciditos · Versión 4.0.1 · Inventario local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
