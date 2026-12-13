@@ -7,7 +7,7 @@
   <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles-30.css">
+  <link rel="stylesheet" href="./styles-302.css">
   <title>Venciditos | Inventario de mermas</title>
 </head>
 <body>
@@ -93,6 +93,8 @@
       <div class="section-heading"><div><h2>Productos recientes</h2><p class="hint">Elige un producto reciente o usa +1 para preparar su conteo.</p></div></div>
       <div id="recentProducts" class="recent-products"></div>
 
+      <details id="countMovementsPanel" class="panel history-panel" open><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div class="bulk-tools"><label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos activos del mes</label><div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Anular seleccionados</button></div><p class="hint">Marca un producto completo o movimientos individuales. Los registros anulados quedan en la papelera del mes y pueden recuperarse.</p></div><div id="recentMovements" class="movement-list"></div></details>
+
     </section>
 
     <section id="productsView" class="view">
@@ -146,7 +148,7 @@
         <p class="hint">Incluye resumen, movimientos (incluidos anulados), retiros, saldo pendiente y cierres.</p>
       </div>
 
-      <details class="panel history-panel"><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div class="bulk-tools"><label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos activos del mes</label><div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Anular seleccionados</button></div><p class="hint">Marca un producto completo o movimientos individuales. Los registros anulados quedan en la papelera del mes y pueden recuperarse.</p></div><div id="recentMovements" class="movement-list"></div></details>
+
       <details class="panel history-panel"><summary>Papelera de conteos <span id="trashCount" class="count-pill">0</span></summary><div id="trashList"></div></details>
       <div class="panel backup-panel">
         <h3>Respaldo de información</h3>
@@ -157,11 +159,11 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 3.0 · Control de mermas</footer>
+    <footer class="footer">Venciditos · Versión 3.0.2 · Conteo continuo</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./excel.js"></script>
-  <script src="./app-30.js"></script>
+  <script src="./app-302.js"></script>
 </body>
 </html>
