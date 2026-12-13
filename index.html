@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Venciditos 4.0.4: inicio limpio y ordenado de productos vencidos y rotos.">
+  <meta name="description" content="Venciditos 4.0.5: inicio limpio y ordenado de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles-310.css">
   <link rel="stylesheet" href="./styles-400.css">
-  <title>Venciditos 4.0.4 | Inventario de mermas</title>
+  <title>Venciditos 4.0.5 | Inventario de mermas</title>
 </head>
 <body>
   <header class="topbar">
@@ -55,13 +55,8 @@
         <span class="drawer-link-copy"><strong>Historial</strong><small>Revisar movimientos y resúmenes</small></span>
         <span class="drawer-arrow" aria-hidden="true">›</span>
       </button>
-      <button class="drawer-link" type="button" data-view="inventorySettingsView">
-        <span class="drawer-icon" aria-hidden="true">⚙</span>
-        <span class="drawer-link-copy"><strong>Mes y responsable</strong><small>Configurar el periodo y encargado</small></span>
-        <span class="drawer-arrow" aria-hidden="true">›</span>
-      </button>
     </nav>
-    <div class="drawer-footer">Inventario local · Versión 4.0.4</div>
+    <div class="drawer-footer">Inventario local · Versión 4.0.5</div>
   </aside>
   <select id="sectionSelect" class="hidden" aria-hidden="true" tabindex="-1">
     <option value="homeView" selected>Inicio</option>
@@ -77,7 +72,12 @@
       <section class="intro">
         <div>
           <p class="eyebrow">ALMACÉN · CONTROL DE MERMAS</p>
-          <h1>Inventario mensual</h1>
+          <div class="home-title-row">
+            <h1>Inventario mensual</h1>
+            <button id="homeInventorySettingsBtn" class="home-settings-btn" type="button" aria-label="Abrir configuración de mes y responsable">
+              <span aria-hidden="true">⚙</span> Mes y responsable
+            </button>
+          </div>
           <p class="muted">Consulta el resumen del inventario y usa el menú de tres rayitas para entrar a cada sección.</p>
         </div>
       </section>
@@ -220,7 +220,7 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 4.0.4 · Inventario local</footer>
+    <footer class="footer">Venciditos · Versión 4.0.5 · Inventario local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

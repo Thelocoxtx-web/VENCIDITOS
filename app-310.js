@@ -223,6 +223,12 @@ function bindEvents() {
     });
   });
 
+  $("#homeInventorySettingsBtn")?.addEventListener("click", () => {
+    if (!sectionSelect) return;
+    sectionSelect.value = "inventorySettingsView";
+    sectionSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
   if (sectionSelect) {
     sectionSelect.addEventListener("change", () => {
       const nextView = sectionSelect.value;

@@ -753,3 +753,45 @@ body.menu-open{overflow:hidden}
   .drawer-link-copy strong{font-size:16px}
   .drawer-link-copy small{font-size:12px}
 }
+
+
+/* VENCIDITOS 4.0.5 · acceso a Mes y responsable junto al título de inicio */
+.home-title-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:0 0 7px;
+}
+.home-title-row h1{margin:0}
+.home-settings-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:42px;
+  padding:9px 14px;
+  border:1px solid #d6e6db;
+  border-radius:12px;
+  background:#f4f9f5;
+  color:#1b6045;
+  font-size:14px;
+  font-weight:800;
+  line-height:1.2;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.home-settings-btn span{font-size:17px;line-height:1}
+.home-settings-btn:active{transform:scale(.98)}
+.home-settings-btn:focus-visible{
+  outline:3px solid rgba(43,139,95,.25);
+  outline-offset:3px;
+}
+@media(hover:hover) and (pointer:fine){
+  .home-settings-btn:hover{background:#eaf4ed;border-color:#bfd8c7}
+}
+@media(max-width:600px){
+  .home-title-row{align-items:flex-start;gap:10px}
+  .home-title-row h1{font-size:28px}
+  .home-settings-btn{min-height:42px;padding:9px 12px;font-size:14px}
+}
