@@ -1,7 +1,7 @@
 {
-  "name": "Venciditos 2.2 - Catálogo oficial",
+  "name": "Venciditos 2.3 - Búsqueda desplegable",
   "short_name": "Venciditos",
-  "description": "Inventario local con catálogo oficial de 62 productos.",
+  "description": "Inventario local con catálogo oficial de 62 productos y búsqueda desplegable.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

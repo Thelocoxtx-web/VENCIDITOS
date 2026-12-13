@@ -7,7 +7,7 @@
   <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles-22.css">
+  <link rel="stylesheet" href="./styles-23.css">
   <title>Venciditos | Inventario de mermas</title>
 </head>
 <body>
@@ -57,7 +57,10 @@
           <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">Vencidos</button>
           <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">Rotos</button>
         </div>
-        <label class="field search-field"><span>Buscar producto</span><input id="productSearch" type="search" placeholder="Código, nombre o gramaje" autocomplete="off"></label>
+        <div class="product-autocomplete" id="productAutocomplete">
+          <label class="field search-field"><span>Buscar producto</span><input id="productSearch" type="search" placeholder="Escribe marca, producto o código…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="productSuggestions" aria-expanded="false"></label>
+          <div id="productSuggestions" class="product-suggestions hidden" role="listbox" aria-label="Opciones de productos"></div>
+        </div>
         <div class="search-actions"><button id="voiceBtn" class="btn voice" type="button">🎙 Dictar</button><button id="scanBtn" class="btn secondary" type="button">▣ Escanear</button></div>
         <details id="voicePanel" class="subdetails"><summary>Comando por voz o texto</summary>
           <label class="field"><span>Comando</span><input id="voiceText" placeholder="5 Likes clásicas de 39 g"></label>
@@ -65,7 +68,7 @@
           <p id="voiceStatus" class="hint" aria-live="polite">Revisa antes de registrar. El micrófono puede requerir Internet.</p>
         </details>
         <div id="scanPanel" class="hidden"><video id="scanVideo" playsinline muted></video><button id="stopScanBtn" class="btn secondary full" type="button">Cerrar cámara</button><p id="scanStatus" class="hint"></p></div>
-        <label class="field"><span>Producto encontrado</span><select id="productSelect"><option value="">Selecciona un producto</option></select></label>
+        <select id="productSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Selecciona un producto</option></select>
         <div class="counter-card" id="counterCard">
           <div id="counterName" class="counter-name">Selecciona un producto</div>
           <div id="counterMeta" class="counter-meta"></div>
@@ -141,11 +144,11 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 2.2 · Catálogo oficial</footer>
+    <footer class="footer">Venciditos · Versión 2.3 · Búsqueda desplegable</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./excel.js"></script>
-  <script src="./app-22.js"></script>
+  <script src="./app-23.js"></script>
 </body>
 </html>
