@@ -3,28 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#173c36">
-  <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Venciditos 4.0: control simple y ordenado de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles-310.css">
-  <title>Venciditos | Inventario de mermas</title>
+  <link rel="stylesheet" href="./styles-400.css">
+  <title>Venciditos 4.0 | Inventario de mermas</title>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">V</div>
-      <div><strong>Venciditos</strong><small>Inventario de mermas</small></div>
+      <div><strong>Venciditos</strong><small>Control de mermas</small></div>
     </div>
-    <span class="local-badge"><i></i> Guardado en este celular</span>
+    <span class="local-badge"><i></i> Guardado en este dispositivo</span>
   </header>
 
   <main class="wrap">
     <section class="intro">
       <div>
-        <p class="eyebrow">ALMACÉN DE SNACKS</p>
+        <p class="eyebrow">ALMACÉN · CONTROL DE MERMAS</p>
         <h1>Inventario mensual</h1>
-        <p class="muted"></p>
+        <p class="muted">Registra, revisa y controla productos vencidos o dañados en un solo lugar.</p>
       </div>
     </section>
 
@@ -40,9 +41,9 @@
     </section></details>
 
     <section class="stats" aria-live="polite">
-      <article class="stat stat-expired"><span>Solo vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
-      <article class="stat stat-broken"><span>Solo rotos</span><strong id="totalBroken">0</strong><small>unidades</small></article>
-      <article class="stat stat-both"><span>Ambos</span><strong id="totalBoth">0</strong><small>unidades</small></article><article class="stat stat-total"><span>Total general</span><strong id="totalAll">0</strong><small>unidades</small></article>
+      <article class="stat stat-expired"><span>Vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
+      <article class="stat stat-broken"><span>Rotos</span><strong id="totalBroken">0</strong><small>unidades</small></article>
+      <article class="stat stat-both"><span>Ambos</span><strong id="totalBoth">0</strong><small>unidades</small></article><article class="stat stat-total"><span>Total registrado</span><strong id="totalAll">0</strong><small>unidades</small></article>
     </section>
 
     <div id="monthState" class="month-state" role="status">Mes abierto</div><nav class="tabs" aria-label="Secciones">
@@ -53,16 +54,17 @@
 
     <section id="countView" class="view active">
       <div class="panel form-panel count-simple" id="countForm">
+        <div class="section-heading count-heading"><div><p class="eyebrow">REGISTRO RÁPIDO</p><h2>Nuevo conteo</h2><p class="hint">Selecciona el estado del producto y luego búscalo en el catálogo.</p></div></div>
         <div class="condition-toggle">
           <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">Solo vencidos</button>
           <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">Solo rotos</button><button id="bothBtn" class="condition-btn both" type="button" aria-pressed="false">Ambos</button>
         </div>
-        <p class="hint condition-hint">Si una bolsita está vencida y rota, usa Ambos una sola vez.</p><button id="changeProductBtn" type="button" class="btn secondary full hidden">← Cambiar producto</button><div id="searchStage"><div class="product-autocomplete" id="productAutocomplete">
+        <p class="hint condition-hint">Si una bolsita está vencida y rota, usa Ambos una sola vez.</p><button id="changeProductBtn" type="button" class="btn secondary full hidden">Cambiar producto</button><div id="searchStage"><div class="product-autocomplete" id="productAutocomplete">
           <label class="field search-field"><span>Buscar producto</span><input id="productSearch" type="search" placeholder="Escribe marca, producto o código…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="productSuggestions" aria-expanded="false"></label>
           <div id="suggestionCount" class="suggestion-count" role="status" aria-live="polite"></div>
           <div id="productSuggestions" class="product-suggestions hidden" role="listbox" aria-label="Opciones de productos"></div>
         </div>
-        <div class="search-actions"><button id="voiceBtn" class="btn voice" type="button">🎙 Dictar</button><button id="scanBtn" class="btn secondary" type="button">▣ Escanear</button></div>
+        <div class="search-actions"><button id="voiceBtn" class="btn voice" type="button">Dictar por voz</button><button id="scanBtn" class="btn secondary" type="button">Escanear código</button></div>
         <details id="voicePanel" class="subdetails"><summary>Comando por voz o texto</summary>
           <label class="field"><span>Comando</span><input id="voiceText" placeholder="5 Likes clásicas de 39 g"></label>
           <button id="parseVoiceBtn" class="btn secondary full" type="button">Interpretar y revisar</button>
@@ -79,7 +81,7 @@
           <div class="counter-controls"><button type="button" data-direct="-1" aria-label="Restar una unidad">−1</button><button type="button" data-direct="1" class="plus-main" aria-label="Sumar una unidad">+1</button></div>
           <div class="quick-buttons"><button type="button" data-direct="5">+5</button><button type="button" data-direct="10">+10</button><button id="openAdvanced" type="button">Cantidad / caja</button></div>
         </div>
-        <div class="confirm-area"><button id="addMovementBtn" class="btn primary full confirm-count" type="button" disabled>✓ Confirmar conteo</button><button id="cancelDraftBtn" class="btn secondary full" type="button" disabled>Cancelar cantidad pendiente</button></div>
+        <div class="confirm-area"><button id="addMovementBtn" class="btn primary full confirm-count" type="button" disabled>Confirmar conteo</button><button id="cancelDraftBtn" class="btn secondary full" type="button" disabled>Cancelar cantidad pendiente</button></div>
         <details id="advancedPanel" class="subdetails"><summary>Cantidad manual, paquetes y cajas</summary>
           <div class="selected-product" id="selectedProductInfo"></div>
           <div class="count-row"><label class="field grow"><span>Cantidad</span><input id="quantityInput" type="number" inputmode="numeric" min="0" step="1" value="0"></label><label class="field grow"><span>Presentación</span><select id="presentationSelect"><option value="unit">Unidad</option><option value="pack">Paquete</option><option value="case">Caja</option></select></label></div>
@@ -87,10 +89,10 @@
           </details>
         <details id="notePanel" class="subdetails"><summary>Zona / saco y observaciones (opcional)</summary><label class="field"><span>Zona o saco</span><input id="zoneInput" maxlength="80" placeholder="Ej. Saco 2"></label><label class="field"><span>Observación</span><input id="noteInput" maxlength="200" placeholder="Ej. Empaque abierto"></label></details>
         <p id="draftStatus" class="draft-status" role="status">Selecciona un producto y cuenta. Confirma para guardar.</p>
-        </div><button id="undoBtn" class="btn secondary full" type="button">↶ Deshacer último registro</button>
+        </div><button id="undoBtn" class="btn secondary full" type="button">Deshacer último registro</button>
         <p id="saveStatus" class="hint" role="status">Solo los conteos confirmados se guardan en este celular.</p>
       </div>
-      <div class="section-heading"><div><h2>Productos recientes</h2><p class="hint">Elige un producto reciente o usa +1 para preparar su conteo.</p></div></div>
+      <div class="section-heading recent-heading"><div><p class="eyebrow">ACCESO RÁPIDO</p><h2>Productos recientes</h2><p class="hint">Retoma un producto contado hace poco o suma una unidad.</p></div></div>
       <div id="recentProducts" class="recent-products"></div>
 
       <details id="countMovementsPanel" class="panel history-panel" open><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div class="bulk-tools"><label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos activos del mes</label><div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Anular seleccionados</button></div><p class="hint">Marca un producto completo o movimientos individuales. Los registros anulados quedan en la papelera del mes y pueden recuperarse.</p></div><div id="recentMovements" class="movement-list"></div></details>
@@ -119,7 +121,7 @@
           </div>
         </form>
       </details>
-      <div class="panel import-panel"><h3>Importar catálogo desde Excel</h3><p class="hint">Primera hoja con columnas Marca, Producto, Gramaje, Unidades por paquete, Paquetes por caja, Código interno y Código de barras (opcionales). No se sobrescriben productos existentes.</p><button id="templateBtn" type="button" class="btn secondary full">↓ Descargar plantilla .xlsx</button><label class="btn secondary full file-label">Seleccionar archivo .xlsx o .csv<input id="catalogFile" type="file" accept=".xlsx,.csv"></label><p id="importStatus" class="hint" aria-live="polite"></p></div>
+      <div class="panel import-panel"><h3>Importar catálogo desde Excel</h3><p class="hint">Primera hoja con columnas Marca, Producto, Gramaje, Unidades por paquete, Paquetes por caja, Código interno y Código de barras (opcionales). No se sobrescriben productos existentes.</p><button id="templateBtn" type="button" class="btn secondary full">Descargar plantilla Excel</button><label class="btn secondary full file-label">Seleccionar archivo .xlsx o .csv<input id="catalogFile" type="file" accept=".xlsx,.csv"></label><p id="importStatus" class="hint" aria-live="polite"></p></div>
       <details class="panel alias-panel"><summary>Diccionario de voz</summary><p class="hint">El reconocimiento compara tu dictado con las 62 fichas oficiales. Si el micrófono escribe mal una marca o un producto, guarda aquí la equivalencia. Puedes dirigirla a una marca o al nombre completo del producto.</p><form id="aliasForm"><div class="count-row"><label class="field grow"><span>Texto reconocido</span><input id="aliasInput" required maxlength="60" placeholder="Ej. liques"></label><label class="field grow"><span>Marca o producto correcto</span><input id="aliasTarget" required maxlength="90" placeholder="Ej. Lay's Clásicas"></label></div><button class="btn secondary full" type="submit">Guardar equivalencia</button></form><div id="aliasList"></div></details>
       <div class="section-heading"><div><p class="eyebrow">LISTA</p><h2>Catálogo registrado</h2></div><span id="productCount" class="count-pill">0 productos</span></div>
       <label class="field"><span>Buscar en catálogo</span><input id="catalogSearch" type="search" placeholder="Nombre, gramaje o código"></label><div id="productList" class="product-list"></div>
@@ -144,7 +146,7 @@
             <tbody id="summaryBody"><tr><td colspan="7" class="empty-cell">Sin registros todavía.</td></tr></tbody>
           </table>
         </div>
-        <button id="exportExcelBtn" class="btn primary full" type="button">↓ Descargar Excel del mes</button>
+        <button id="exportExcelBtn" class="btn primary full" type="button">Descargar Excel del mes</button>
         <p class="hint">Incluye resumen, movimientos (incluidos anulados), retiros, saldo pendiente y cierres.</p>
       </div>
 
@@ -159,7 +161,7 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 3.1.1 · Inventario local</footer>
+    <footer class="footer">Venciditos · Versión 4.0 · Inventario local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

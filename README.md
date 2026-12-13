@@ -1,12 +1,23 @@
-# Venciditos 3.1.1 — versión simplificada sin Equipo
+# Venciditos 4.0 — rediseño visual
 
-Esta actualización parte de Venciditos 3.1.0 y conserva el inventario local y sus funciones principales, pero elimina el apartado **Equipo** y la administración de responsables.
+Venciditos 4.0 renueva la interfaz para que el conteo sea más claro, ordenado y cómodo en computadoras, tablets y celulares. Esta actualización es principalmente visual: conserva la lógica de inventario y el almacenamiento local de la versión 3.1.1.
 
-## Qué incluye
+## Qué cambia
+
+- Interfaz más limpia, con fondo claro, tarjetas blancas y verde como color principal.
+- Encabezado y navegación más ordenados.
+- Resumen de vencidos, rotos, ambos y total con mejor jerarquía visual.
+- Formulario de conteo más claro y controles táctiles más cómodos.
+- Buscador, sugerencias, escáner y dictado con estilos unificados.
+- Catálogo, retiros e historial con tarjetas y tablas más legibles.
+- Diseño adaptable a celulares, tablets y pantallas grandes.
+- Mejoras de accesibilidad: estados de foco visibles, contraste y respeto por movimiento reducido.
+
+## Funciones que se conservan
 
 - Conteo de vencidos, rotos y ambos.
 - Catálogo oficial de 62 productos.
-- Búsqueda desplegable por código, marca, nombre y gramaje.
+- Búsqueda por código, marca, nombre y gramaje.
 - Dictado por voz, comandos de voz/texto y diccionario de alias.
 - Escáner de códigos compatible.
 - Conteo continuo, movimientos, anulaciones recuperables y papelera.
@@ -15,44 +26,37 @@ Esta actualización parte de Venciditos 3.1.0 y conserva el inventario local y s
 - Historial y Excel general del mes.
 - Copias de seguridad y restauración.
 
-## Qué se quitó
+## Sin apartado Equipo ni base de datos en la nube
 
-- Pestaña Equipo.
-- Registro, renombrado, activación y desactivación de trabajadores.
-- Sugerencias de responsables registrados.
-- Estadísticas y Excel individuales por trabajador.
-- Hoja separada «Por responsable» en el Excel general.
+- No incluye pestaña Equipo ni administración de trabajadores.
+- El responsable del conteo sigue siendo un campo de texto libre.
+- No requiere cuentas, PIN, servidor ni sincronización entre teléfonos.
+- Los datos siguen guardándose localmente en el navegador de cada dispositivo (IndexedDB).
 
-El campo **Responsable del conteo** queda como texto libre: puedes escribir el nombre que corresponda sin crear usuarios ni claves. El nombre se conserva en los movimientos y en el Excel general.
+## Archivos que debes subir a GitHub Pages
 
-## Almacenamiento
+Descomprime el ZIP y sube estos archivos a la raíz del repositorio, reemplazando los que tengan el mismo nombre:
 
-Venciditos sigue guardando la información localmente en el navegador de cada dispositivo (IndexedDB). No requiere cuentas, PIN, servidor ni sincronización entre teléfonos. Cada celular mantiene su propio inventario.
+- `index.html`
+- `styles-400.css`
+- `styles-310.css`
+- `app-310.js`
+- `excel.js`
+- `sw.js`
+- `manifest.json`
+- `catalog.json`
+- `icon.svg`
+- `icon-192.png`
+- `icon-512.png`
+- `README.md`
 
-La estructura local heredada de responsables se conserva internamente para compatibilidad con datos y respaldos antiguos, pero ya no aparece ni se utiliza como módulo de administración. Los respaldos nuevos ya no exportan esa lista.
+Después confirma con **Commit changes** y espera a que GitHub Pages publique la actualización.
 
-## Actualizar GitHub Pages
+## Antes de actualizar
 
-1. En cada celular que tenga información, abre **Historial** y descarga una copia de seguridad antes de actualizar.
-2. Descomprime el ZIP.
-3. En el repositorio de GitHub, sube a la raíz los archivos de este paquete y confirma los cambios:
-   - `index.html`
-   - `app-310.js`
-   - `styles-310.css`
-   - `sw.js`
-   - `manifest.json`
-   - `README.md`
-4. Conserva también los archivos auxiliares que ya usa la aplicación:
-   - `catalog.json`
-   - `excel.js`
-   - `icon.svg`
-   - `icon-192.png`
-   - `icon-512.png`
-5. Espera a que GitHub Pages publique y vuelve a abrir la dirección habitual de Venciditos.
-6. Si el celular sigue mostrando la versión anterior, cierra Venciditos por completo y vuelve a abrirlo. El caché de la PWA se renovará con esta versión.
+1. En cada dispositivo que tenga información, abre **Historial** y crea una copia de seguridad.
+2. No borres los datos del navegador ni el almacenamiento del sitio.
+3. Sube los archivos del paquete a la raíz del repositorio.
+4. Abre la página habitual de Venciditos y recárgala. Si sigue apareciendo el diseño anterior, cierra la PWA por completo y vuelve a abrirla para que el service worker nuevo actualice el caché.
 
-No es necesario borrar los datos del navegador ni reinstalar la aplicación. No borres la base de datos local del navegador: ahí se conservan los conteos, productos, retiros e historiales existentes.
-
-## Nota sobre los datos anteriores
-
-Los registros históricos mantienen el nombre de responsable que ya tenían. La nueva versión no crea ni administra perfiles de trabajadores y no elimina movimientos existentes.
+La actualización conserva el mismo origen y la misma base local del navegador; no debería borrar los registros existentes. Aun así, haz una copia de seguridad antes de actualizar.
