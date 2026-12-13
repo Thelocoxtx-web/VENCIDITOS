@@ -1,7 +1,7 @@
 {
-  "name": "Venciditos 4.0.2",
+  "name": "Venciditos 4.0.3",
   "short_name": "Venciditos",
-  "description": "Control de mermas con navegación por menú desplegable y tipografía más legible.",
+  "description": "Control de mermas con menú lateral desplegable con navegación sencilla y tipografía legible.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -170,17 +170,75 @@ async function init() {
 
 function bindEvents() {
   const sectionSelect = $("#sectionSelect");
-  if (sectionSelect) sectionSelect.addEventListener("change", () => {
-    const nextView = sectionSelect.value;
-    const currentView = $$(".view").find(view => view.classList.contains("active"))?.id || "countView";
-    if (nextView !== "countView" && !canLeaveDraft()) {
-      sectionSelect.value = currentView;
-      return;
-    }
-    $$(".view").forEach(view => view.classList.toggle("active", view.id === nextView));
-    if (nextView !== "countView") { stopScan(); closeProductSuggestions(); }
-    if (["reportView", "withdrawView"].includes(nextView)) queue.then(refreshAll);
+  const menuToggle = $("#menuToggle");
+  const sectionDrawer = $("#sectionDrawer");
+  const drawerBackdrop = $("#drawerBackdrop");
+  const drawerClose = $("#drawerClose");
+
+  const closeSectionDrawer = () => {
+    document.body.classList.remove("menu-open");
+    sectionDrawer?.classList.remove("open");
+    drawerBackdrop?.classList.remove("open");
+    sectionDrawer?.setAttribute("aria-hidden", "true");
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Abrir menú");
+    menuToggle?.focus();
+  };
+  const openSectionDrawer = () => {
+    document.body.classList.add("menu-open");
+    sectionDrawer?.classList.add("open");
+    drawerBackdrop?.classList.add("open");
+    sectionDrawer?.setAttribute("aria-hidden", "false");
+    menuToggle?.setAttribute("aria-expanded", "true");
+    menuToggle?.setAttribute("aria-label", "Cerrar menú");
+    drawerClose?.focus();
+  };
+  const syncDrawerSelection = (viewId) => {
+    sectionDrawer?.querySelectorAll("[data-view]").forEach(button => {
+      const selected = button.dataset.view === viewId;
+      button.classList.toggle("active", selected);
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+  };
+
+  menuToggle?.addEventListener("click", () => {
+    if (document.body.classList.contains("menu-open")) closeSectionDrawer();
+    else openSectionDrawer();
   });
+  drawerClose?.addEventListener("click", closeSectionDrawer);
+  drawerBackdrop?.addEventListener("click", closeSectionDrawer);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && document.body.classList.contains("menu-open")) closeSectionDrawer();
+  });
+
+  sectionDrawer?.querySelectorAll("[data-view]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!sectionSelect) return;
+      sectionSelect.value = button.dataset.view;
+      sectionSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      const activeView = $$(".view").find(view => view.classList.contains("active"))?.id || "countView";
+      syncDrawerSelection(activeView);
+      if (activeView === button.dataset.view) closeSectionDrawer();
+    });
+  });
+
+  if (sectionSelect) {
+    sectionSelect.addEventListener("change", () => {
+      const nextView = sectionSelect.value;
+      const currentView = $$(".view").find(view => view.classList.contains("active"))?.id || "countView";
+      if (nextView !== "countView" && !canLeaveDraft()) {
+        sectionSelect.value = currentView;
+        syncDrawerSelection(currentView);
+        return;
+      }
+      $$(".view").forEach(view => view.classList.toggle("active", view.id === nextView));
+      syncDrawerSelection(nextView);
+      if (nextView !== "countView") { stopScan(); closeProductSuggestions(); }
+      if (["reportView", "withdrawView"].includes(nextView)) queue.then(refreshAll);
+    });
+  }
+  syncDrawerSelection($$(".view").find(view => view.classList.contains("active"))?.id || "countView");
   $("#monthInput").addEventListener("change", async e => {
     if(!canLeaveDraft()){e.target.value=activeMonth;return;}
     await queue;

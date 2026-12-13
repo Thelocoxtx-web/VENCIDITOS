@@ -1,16 +1,16 @@
-# Venciditos 4.0.2 — menú desplegable y letra más grande
+# Venciditos 4.0.3 — menú desplegable y letra más grande
 
-Esta actualización conserva el rediseño limpio de Venciditos 4.0 y cambia las pestañas visibles por un menú desplegable para navegar entre las cuatro secciones.
+Esta actualización conserva el rediseño limpio de Venciditos 4.0 y presenta la navegación en un menú lateral que se abre desde el botón de tres rayitas.
 
 ## Navegación
 
-El menú **Ir a sección** permite abrir:
+El menú lateral permite abrir:
 - Conteo
 - Catálogo
 - Retiros
 - Historial
 
-El selector funciona en computadoras, tablets y celulares. Si existe una cantidad pendiente sin confirmar, la aplicación conserva la protección para evitar abandonar el conteo accidentalmente.
+El menú se abre desde la esquina superior izquierda y se desliza desde el costado. Se puede cerrar con la X, tocando fuera del panel o pulsando Escape. Si existe una cantidad pendiente sin confirmar, la aplicación conserva la protección para evitar abandonar el conteo accidentalmente.
 
 ## Funciones que se conservan
 
@@ -61,9 +61,14 @@ Después confirma con **Commit changes** y espera a que GitHub Pages publique la
 La actualización conserva el mismo origen y almacenamiento local del navegador; aun así, crea una copia de seguridad antes de publicar.
 
 
-## Versión 4.0.2 — Tipografía más legible
+## Versión 4.0.3 — Tipografía más legible
 Se aumentó moderadamente el tamaño de textos, etiquetas, botones, controles y elementos secundarios, con ajustes específicos para celulares. Se conserva la estructura y la funcionalidad de la versión 4.0.1.
 
 
 ### Corrección de etiqueta de versión
 La etiqueta del pie de página y el nombre de la aplicación instalada muestran ahora 4.0.2. Se renovó la clave de caché del service worker y se deshabilitó la caché HTTP al comprobar actualizaciones del worker, para facilitar que el navegador adopte esta versión.
+
+
+## Versión 4.0.3 — Menú lateral con tres rayitas
+
+Se sustituyó el selector de secciones por un botón de menú tipo hamburguesa. Al pulsarlo, aparece un panel lateral desde la izquierda con accesos a Conteo, Catálogo, Retiros e Historial. El panel se puede cerrar con el botón X, tocando el fondo oscuro o presionando Escape. Se conserva la protección que evita abandonar un conteo pendiente sin confirmarlo.

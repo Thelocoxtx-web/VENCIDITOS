@@ -4,21 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Venciditos 4.0.2: control simple y ordenado de productos vencidos y rotos.">
+  <meta name="description" content="Venciditos 4.0.3: control simple y ordenado de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles-310.css">
   <link rel="stylesheet" href="./styles-400.css">
-  <title>Venciditos 4.0.2 | Inventario de mermas</title>
+  <title>Venciditos 4.0.3 | Inventario de mermas</title>
 </head>
 <body>
   <header class="topbar">
+    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="sectionDrawer" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
     <div class="brand">
       <div class="brand-mark">V</div>
       <div><strong>Venciditos</strong><small>Control de mermas</small></div>
     </div>
     <span class="local-badge"><i></i> Guardado en este dispositivo</span>
   </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="sectionDrawer" class="section-drawer" aria-label="Menú principal" aria-hidden="true">
+    <div class="drawer-head">
+      <div><span class="drawer-eyebrow">VENCIDITOS</span><strong>Menú principal</strong></div>
+      <button id="drawerClose" class="drawer-close" type="button" aria-label="Cerrar menú">×</button>
+    </div>
+    <nav class="drawer-nav" aria-label="Secciones">
+      <button class="drawer-link active" type="button" data-view="countView">
+        <span class="drawer-icon" aria-hidden="true">▦</span>
+        <span class="drawer-link-copy"><strong>Conteo</strong><small>Registrar vencidos y rotos</small></span>
+        <span class="drawer-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="drawer-link" type="button" data-view="productsView">
+        <span class="drawer-icon" aria-hidden="true">▤</span>
+        <span class="drawer-link-copy"><strong>Catálogo</strong><small>Buscar y consultar productos</small></span>
+        <span class="drawer-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="drawer-link" type="button" data-view="withdrawView">
+        <span class="drawer-icon" aria-hidden="true">↗</span>
+        <span class="drawer-link-copy"><strong>Retiros</strong><small>Registrar salidas del almacén</small></span>
+        <span class="drawer-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="drawer-link" type="button" data-view="reportView">
+        <span class="drawer-icon" aria-hidden="true">◷</span>
+        <span class="drawer-link-copy"><strong>Historial</strong><small>Revisar movimientos y resúmenes</small></span>
+        <span class="drawer-arrow" aria-hidden="true">›</span>
+      </button>
+    </nav>
+    <div class="drawer-footer">Inventario local · Versión 4.0.3</div>
+  </aside>
+  <select id="sectionSelect" class="hidden" aria-hidden="true" tabindex="-1">
+    <option value="countView" selected>Conteo</option>
+    <option value="productsView">Catálogo</option>
+    <option value="withdrawView">Retiros</option>
+    <option value="reportView">Historial</option>
+  </select>
 
   <main class="wrap">
     <section class="intro">
@@ -47,19 +87,6 @@
     </section>
 
     <div id="monthState" class="month-state" role="status">Mes abierto</div>
-    <nav class="section-menu" aria-label="Navegación principal">
-      <label for="sectionSelect">IR A SECCIÓN</label>
-      <div class="section-select-wrap">
-        <select id="sectionSelect" aria-label="Seleccionar sección">
-          <option value="countView" selected>Conteo</option>
-          <option value="productsView">Catálogo</option>
-          <option value="withdrawView">Retiros</option>
-          <option value="reportView">Historial</option>
-        </select>
-        <span class="section-select-icon" aria-hidden="true">⌄</span>
-      </div>
-    </nav>
-
     <section id="countView" class="view active">
       <div class="panel form-panel count-simple" id="countForm">
         <div class="section-heading count-heading"><div><p class="eyebrow">REGISTRO RÁPIDO</p><h2>Nuevo conteo</h2><p class="hint">Selecciona el estado del producto y luego búscalo en el catálogo.</p></div></div>
@@ -169,7 +196,7 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 4.0.2 · Inventario local</footer>
+    <footer class="footer">Venciditos · Versión 4.0.3 · Inventario local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
