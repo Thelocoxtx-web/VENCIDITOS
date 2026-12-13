@@ -44,3 +44,7 @@ En `Contar`, escribe `Lays`. Debe aparecer una lista con las 16 fichas Lay's dis
 - `manifest.json`
 - `icon.svg`, `icon-192.png`, `icon-512.png`
 - `README.md`
+
+
+## Actualización 2.3.2
+Corrige la función de limpieza del comando de voz que faltaba y detenía el evento input. Lista en el flujo normal bajo el campo, desde la primera letra, con número de coincidencias y selección por toque. Conserva la misma base IndexedDB y el catálogo oficial. Subir los 11 archivos a la raíz del repositorio. No eliminar los datos del sitio.

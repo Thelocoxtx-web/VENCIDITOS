@@ -7,7 +7,7 @@
   <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles-23.css">
+  <link rel="stylesheet" href="./styles-232.css">
   <title>Venciditos | Inventario de mermas</title>
 </head>
 <body>
@@ -59,6 +59,7 @@
         </div>
         <div class="product-autocomplete" id="productAutocomplete">
           <label class="field search-field"><span>Buscar producto</span><input id="productSearch" type="search" placeholder="Escribe marca, producto o código…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="productSuggestions" aria-expanded="false"></label>
+          <div id="suggestionCount" class="suggestion-count" role="status" aria-live="polite"></div>
           <div id="productSuggestions" class="product-suggestions hidden" role="listbox" aria-label="Opciones de productos"></div>
         </div>
         <div class="search-actions"><button id="voiceBtn" class="btn voice" type="button">🎙 Dictar</button><button id="scanBtn" class="btn secondary" type="button">▣ Escanear</button></div>
@@ -144,11 +145,11 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 2.3.1 · Buscador táctil corregido</footer>
+    <footer class="footer">Venciditos · Versión 2.3.2 · Búsqueda en vivo</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./excel.js"></script>
-  <script src="./app-23.js"></script>
+  <script src="./app-232.js"></script>
 </body>
 </html>
