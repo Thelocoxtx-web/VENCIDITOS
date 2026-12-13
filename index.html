@@ -50,6 +50,11 @@
         <span class="drawer-link-copy"><strong>Historial</strong><small>Revisar movimientos y resúmenes</small></span>
         <span class="drawer-arrow" aria-hidden="true">›</span>
       </button>
+      <button class="drawer-link" type="button" data-view="inventorySettingsView">
+        <span class="drawer-icon" aria-hidden="true">⚙</span>
+        <span class="drawer-link-copy"><strong>Mes y responsable</strong><small>Configurar el periodo y encargado</small></span>
+        <span class="drawer-arrow" aria-hidden="true">›</span>
+      </button>
     </nav>
     <div class="drawer-footer">Inventario local · Versión 4.0.3</div>
   </aside>
@@ -58,6 +63,7 @@
     <option value="productsView">Catálogo</option>
     <option value="withdrawView">Retiros</option>
     <option value="reportView">Historial</option>
+    <option value="inventorySettingsView">Mes y responsable</option>
   </select>
 
   <main class="wrap">
@@ -69,16 +75,6 @@
       </div>
     </section>
 
-    <details class="panel inventory-settings"><summary>Mes y responsable <span id="inventoryCaption"></span></summary><section class="inventory-bar">
-      <label class="field compact">
-        <span>Mes del inventario</span>
-        <input id="monthInput" type="month">
-      </label>
-      <label class="field compact">
-        <span>Responsable del conteo</span>
-        <input id="workerInput" type="text" maxlength="70" placeholder="Nombre de quien realiza el conteo" autocomplete="off"><small class="hint">Escribe el nombre libremente; no necesitas registrar trabajadores.</small>
-      </label>
-    </section></details>
 
     <section class="stats" aria-live="polite">
       <article class="stat stat-expired"><span>Vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
@@ -194,6 +190,30 @@
         <label class="btn secondary full file-label">Restaurar copia de seguridad<input id="restoreInput" type="file" accept="application/json,.json"></label>
       </div>
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
+    </section>
+
+    <section id="inventorySettingsView" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CONFIGURACIÓN DEL INVENTARIO</p>
+          <h2>Mes y responsable</h2>
+          <p class="hint">Selecciona el periodo del inventario y escribe quién realiza el conteo.</p>
+        </div>
+      </div>
+      <details class="panel inventory-settings" open>
+        <summary>Mes y responsable <span id="inventoryCaption"></span></summary>
+        <section class="inventory-bar">
+          <label class="field compact">
+            <span>Mes del inventario</span>
+            <input id="monthInput" type="month">
+          </label>
+          <label class="field compact">
+            <span>Responsable del conteo</span>
+            <input id="workerInput" type="text" maxlength="70" placeholder="Nombre de quien realiza el conteo" autocomplete="off">
+            <small class="hint">Escribe el nombre libremente; no necesitas registrar trabajadores.</small>
+          </label>
+        </section>
+      </details>
     </section>
 
     <footer class="footer">Venciditos · Versión 4.0.3 · Inventario local</footer>
