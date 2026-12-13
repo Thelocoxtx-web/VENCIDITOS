@@ -7,7 +7,7 @@
   <meta name="description" content="Venciditos: inventario local de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles-24.css">
+  <link rel="stylesheet" href="./styles-30.css">
   <title>Venciditos | Inventario de mermas</title>
 </head>
 <body>
@@ -40,24 +40,24 @@
     </section></details>
 
     <section class="stats" aria-live="polite">
-      <article class="stat stat-expired"><span>Vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
-      <article class="stat stat-broken"><span>Rotos</span><strong id="totalBroken">0</strong><small>unidades</small></article>
-      <article class="stat stat-total"><span>Total general</span><strong id="totalAll">0</strong><small>unidades</small></article>
+      <article class="stat stat-expired"><span>Solo vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
+      <article class="stat stat-broken"><span>Solo rotos</span><strong id="totalBroken">0</strong><small>unidades</small></article>
+      <article class="stat stat-both"><span>Ambos</span><strong id="totalBoth">0</strong><small>unidades</small></article><article class="stat stat-total"><span>Total general</span><strong id="totalAll">0</strong><small>unidades</small></article>
     </section>
 
-    <nav class="tabs" aria-label="Secciones">
-      <button class="tab active" data-view="countView" type="button">Contar</button>
-      <button class="tab" data-view="productsView" type="button">Productos</button>
-      <button class="tab" data-view="reportView" type="button">Resumen y Excel</button>
+    <div id="monthState" class="month-state" role="status">Mes abierto</div><nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-view="countView" type="button">Conteo</button>
+      <button class="tab" data-view="productsView" type="button">Catálogo</button>
+      <button class="tab" data-view="withdrawView" type="button">Retiros</button><button class="tab" data-view="reportView" type="button">Historial</button>
     </nav>
 
     <section id="countView" class="view active">
       <div class="panel form-panel count-simple" id="countForm">
         <div class="condition-toggle">
-          <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">Vencidos</button>
-          <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">Rotos</button>
+          <button id="expiredBtn" class="condition-btn expired selected" type="button" aria-pressed="true">Solo vencidos</button>
+          <button id="brokenBtn" class="condition-btn broken" type="button" aria-pressed="false">Solo rotos</button><button id="bothBtn" class="condition-btn both" type="button" aria-pressed="false">Ambos</button>
         </div>
-        <div class="product-autocomplete" id="productAutocomplete">
+        <p class="hint condition-hint">Si una bolsita está vencida y rota, usa Ambos una sola vez.</p><button id="changeProductBtn" type="button" class="btn secondary full hidden">← Cambiar producto</button><div id="searchStage"><div class="product-autocomplete" id="productAutocomplete">
           <label class="field search-field"><span>Buscar producto</span><input id="productSearch" type="search" placeholder="Escribe marca, producto o código…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="productSuggestions" aria-expanded="false"></label>
           <div id="suggestionCount" class="suggestion-count" role="status" aria-live="polite"></div>
           <div id="productSuggestions" class="product-suggestions hidden" role="listbox" aria-label="Opciones de productos"></div>
@@ -69,8 +69,8 @@
           <p id="voiceStatus" class="hint" aria-live="polite">Revisa antes de registrar. El micrófono puede requerir Internet.</p>
         </details>
         <div id="scanPanel" class="hidden"><video id="scanVideo" playsinline muted></video><button id="stopScanBtn" class="btn secondary full" type="button">Cerrar cámara</button><p id="scanStatus" class="hint"></p></div>
-        <select id="productSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Selecciona un producto</option></select>
-        <div class="counter-card" id="counterCard">
+        </div><select id="productSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Selecciona un producto</option></select>
+        <div id="countStage" class="hidden"><div class="counter-card" id="counterCard">
           <div id="counterName" class="counter-name">Selecciona un producto</div>
           <div id="counterMeta" class="counter-meta"></div>
           <div id="counterValue" class="counter-value" aria-live="polite">0</div>
@@ -79,25 +79,26 @@
           <div class="counter-controls"><button type="button" data-direct="-1" aria-label="Restar una unidad">−1</button><button type="button" data-direct="1" class="plus-main" aria-label="Sumar una unidad">+1</button></div>
           <div class="quick-buttons"><button type="button" data-direct="5">+5</button><button type="button" data-direct="10">+10</button><button id="openAdvanced" type="button">Cantidad / caja</button></div>
         </div>
+        <div class="confirm-area"><button id="addMovementBtn" class="btn primary full confirm-count" type="button" disabled>✓ Confirmar conteo</button><button id="cancelDraftBtn" class="btn secondary full" type="button" disabled>Cancelar cantidad pendiente</button></div>
         <details id="advancedPanel" class="subdetails"><summary>Cantidad manual, paquetes y cajas</summary>
           <div class="selected-product" id="selectedProductInfo"></div>
           <div class="count-row"><label class="field grow"><span>Cantidad</span><input id="quantityInput" type="number" inputmode="numeric" min="0" step="1" value="0"></label><label class="field grow"><span>Presentación</span><select id="presentationSelect"><option value="unit">Unidad</option><option value="pack">Paquete</option><option value="case">Caja</option></select></label></div>
           <p id="conversionPreview" class="conversion" aria-live="polite"></p>
           </details>
-        <div class="confirm-area"><button id="addMovementBtn" class="btn primary full confirm-count" type="button" disabled>✓ Confirmar conteo</button><button id="cancelDraftBtn" class="btn secondary full" type="button" disabled>Cancelar cantidad pendiente</button></div>
+        <details id="notePanel" class="subdetails"><summary>Zona / saco y observaciones (opcional)</summary><label class="field"><span>Zona o saco</span><input id="zoneInput" maxlength="80" placeholder="Ej. Saco 2"></label><label class="field"><span>Observación</span><input id="noteInput" maxlength="200" placeholder="Ej. Empaque abierto"></label></details>
         <p id="draftStatus" class="draft-status" role="status">Selecciona un producto y cuenta. Confirma para guardar.</p>
-        <button id="undoBtn" class="btn secondary full" type="button">↶ Deshacer último registro</button>
+        </div><button id="undoBtn" class="btn secondary full" type="button">↶ Deshacer último registro</button>
         <p id="saveStatus" class="hint" role="status">Solo los conteos confirmados se guardan en este celular.</p>
       </div>
       <div class="section-heading"><div><h2>Productos recientes</h2><p class="hint">Elige un producto reciente o usa +1 para preparar su conteo.</p></div></div>
       <div id="recentProducts" class="recent-products"></div>
-      <details class="panel history-panel"><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div class="bulk-tools"><label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos del mes</label><div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Eliminar seleccionados</button></div><p class="hint">Marca un producto completo o movimientos individuales. Solo se eliminan registros de este mes.</p></div><div id="recentMovements" class="movement-list"></div></details>
+
     </section>
 
     <section id="productsView" class="view">
       <div class="section-heading"><div><p class="eyebrow">CATÁLOGO DINÁMICO</p><h2>Productos</h2></div></div>
       <div class="catalog-status">Catálogo oficial del almacén: 62 productos · búsqueda por código, marca, nombre y gramaje.</div>
-      <div class="panel form-panel">
+      <details class="panel catalog-editor"><summary>Agregar / editar producto</summary>
         <h3 id="productFormTitle">Agregar producto</h3>
         <form id="productForm">
           <input id="editProductId" type="hidden">
@@ -115,29 +116,38 @@
             <button class="btn secondary hidden" type="button" id="cancelEditBtn">Cancelar edición</button>
           </div>
         </form>
-      </div>
+      </details>
       <div class="panel import-panel"><h3>Importar catálogo desde Excel</h3><p class="hint">Primera hoja con columnas Marca, Producto, Gramaje, Unidades por paquete, Paquetes por caja, Código interno y Código de barras (opcionales). No se sobrescriben productos existentes.</p><button id="templateBtn" type="button" class="btn secondary full">↓ Descargar plantilla .xlsx</button><label class="btn secondary full file-label">Seleccionar archivo .xlsx o .csv<input id="catalogFile" type="file" accept=".xlsx,.csv"></label><p id="importStatus" class="hint" aria-live="polite"></p></div>
       <details class="panel alias-panel"><summary>Diccionario de voz</summary><p class="hint">El reconocimiento compara tu dictado con las 62 fichas oficiales. Si el micrófono escribe mal una marca o un producto, guarda aquí la equivalencia. Puedes dirigirla a una marca o al nombre completo del producto.</p><form id="aliasForm"><div class="count-row"><label class="field grow"><span>Texto reconocido</span><input id="aliasInput" required maxlength="60" placeholder="Ej. liques"></label><label class="field grow"><span>Marca o producto correcto</span><input id="aliasTarget" required maxlength="90" placeholder="Ej. Lay's Clásicas"></label></div><button class="btn secondary full" type="submit">Guardar equivalencia</button></form><div id="aliasList"></div></details>
       <div class="section-heading"><div><p class="eyebrow">LISTA</p><h2>Catálogo registrado</h2></div><span id="productCount" class="count-pill">0 productos</span></div>
-      <div id="productList" class="product-list"></div>
+      <label class="field"><span>Buscar en catálogo</span><input id="catalogSearch" type="search" placeholder="Nombre, gramaje o código"></label><div id="productList" class="product-list"></div>
     </section>
 
+    <section id="withdrawView" class="view">
+      <div class="section-heading"><div><p class="eyebrow">SALIDAS DEL ALMACÉN</p><h2>Retiros</h2></div></div>
+      <div class="panel stock-panel"><p class="eyebrow">SALDO AL MES SELECCIONADO</p><div class="stock-number" id="stockTotal">0</div><p class="hint">Unidades pendientes de retirar, incluyendo meses anteriores. No vuelvas a inventariar estas mismas unidades. Los conteos anteriores sin retiros registrados se consideran aún pendientes: verifica el saldo físico antes de usar este módulo.</p><div class="stock-grid"><div><small>Saldo inicial</small><b id="stockOpening">0</b></div><div><small>Ingresos del mes</small><b id="stockAdded">0</b></div><div><small>Retiros del mes</small><b id="stockRemoved">0</b></div></div></div>
+      <div class="panel"><h3>Registrar retiro</h3><label class="field"><span>Producto y condición con saldo disponible</span><select id="withdrawProduct"><option value="">Sin saldo disponible</option></select></label><p class="hint" id="withdrawAvailable"></p><label class="field"><span>Unidades retiradas</span><input id="withdrawQty" type="number" min="1" step="1" inputmode="numeric" placeholder="0"></label><label class="field"><span>Destino / motivo</span><input id="withdrawReason" maxlength="180" placeholder="Ej. Devolución al proveedor"></label><label class="field"><span>Zona o saco (referencia opcional)</span><input id="withdrawZone" maxlength="80"></label><button id="withdrawBtn" class="btn primary full" type="button">Confirmar retiro</button><p class="hint">El retiro reduce el saldo físico, no el total histórico inventariado. La zona es solo una referencia; el saldo se controla por producto y condición.</p></div>
+      <div class="panel"><h3>Productos pendientes</h3><label class="field"><span>Filtrar saldo</span><input id="stockSearch" type="search" placeholder="Nombre o código"></label><div id="stockList"></div></div>
+      <div class="panel"><h3>Retiros del mes</h3><div id="withdrawHistory"></div></div>
+    </section>
     <section id="reportView" class="view">
       <div class="section-heading"><div><p class="eyebrow">CIERRE DEL MES</p><h2>Resumen del inventario</h2></div></div>
-      <div class="panel report-panel">
-        <div class="report-total-row"><span>Total vencidos</span><strong id="reportExpired">0</strong></div>
-        <div class="report-total-row"><span>Total rotos</span><strong id="reportBroken">0</strong></div>
-        <div class="report-total-row grand"><span>Total general</span><strong id="reportAll">0</strong></div>
+      <div class="panel closure-panel"><div class="section-heading"><div><p class="eyebrow">CONTROL DEL PERIODO</p><h2 id="closeTitle">Mes abierto</h2></div><span id="closeBadge" class="count-pill">Abierto</span></div><p class="hint" id="closeDescription">Cierra el mes cuando hayas revisado las cantidades. Se bloquean conteos, retiros y anulaciones de este mes.</p><button id="closeMonthBtn" type="button" class="btn primary full">Cerrar mes</button><details class="subdetails"><summary>Registro de cierres y reaperturas</summary><div id="closureLog"></div></details></div><div class="panel report-panel">
+        <div class="report-total-row"><span>Solo vencidos</span><strong id="reportExpired">0</strong></div>
+        <div class="report-total-row"><span>Solo rotos</span><strong id="reportBroken">0</strong></div>
+        <div class="report-total-row"><span>Vencidos y rotos (ambos)</span><strong id="reportBoth">0</strong></div><div class="report-total-row grand"><span>Total general</span><strong id="reportAll">0</strong></div>
         <div id="mobileSummary" class="mobile-summary"></div><div class="table-wrap">
           <table>
-            <thead><tr><th>Código</th><th>Marca / producto</th><th>Gramaje</th><th>Vencidos</th><th>Rotos</th><th>Total</th></tr></thead>
-            <tbody id="summaryBody"><tr><td colspan="6" class="empty-cell">Sin registros todavía.</td></tr></tbody>
+            <thead><tr><th>Código</th><th>Marca / producto</th><th>Gramaje</th><th>Solo vencidos</th><th>Solo rotos</th><th>Ambos</th><th>Total físico</th></tr></thead>
+            <tbody id="summaryBody"><tr><td colspan="7" class="empty-cell">Sin registros todavía.</td></tr></tbody>
           </table>
         </div>
         <button id="exportExcelBtn" class="btn primary full" type="button">↓ Descargar Excel del mes</button>
-        <p class="hint">El archivo incluirá una hoja de resumen por producto y otra con el detalle de cada registro.</p>
+        <p class="hint">Incluye resumen, movimientos (incluidos anulados), retiros, saldo pendiente y cierres.</p>
       </div>
 
+      <details class="panel history-panel"><summary>Detalle de movimientos <span id="movementCount" class="count-pill">0 registros</span></summary><div class="bulk-tools"><label class="bulk-all"><input id="selectAllMovements" type="checkbox"> Seleccionar todos los movimientos activos del mes</label><div class="bulk-actions"><span id="selectedMovementCount" role="status">0 seleccionados</span><button id="deleteSelectedBtn" type="button" class="btn danger-btn" disabled>Anular seleccionados</button></div><p class="hint">Marca un producto completo o movimientos individuales. Los registros anulados quedan en la papelera del mes y pueden recuperarse.</p></div><div id="recentMovements" class="movement-list"></div></details>
+      <details class="panel history-panel"><summary>Papelera de conteos <span id="trashCount" class="count-pill">0</span></summary><div id="trashList"></div></details>
       <div class="panel backup-panel">
         <h3>Respaldo de información</h3>
         <p class="muted">Los datos se guardan solamente en este celular y navegador. Descarga un respaldo antes de cambiar de equipo o borrar los datos del navegador.</p>
@@ -147,11 +157,11 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <footer class="footer">Venciditos · Versión 2.4 · Confirmación de conteo</footer>
+    <footer class="footer">Venciditos · Versión 3.0 · Control de mermas</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./excel.js"></script>
-  <script src="./app-24.js"></script>
+  <script src="./app-30.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
-  "name": "Venciditos 2.4 - Confirmación de conteo",
+  "name": "Venciditos 3.0 - Control de mermas",
   "short_name": "Venciditos",
-  "description": "Inventario local con catálogo oficial de 62 productos y búsqueda desplegable.",
+  "description": "Conteo, retiros e historial mensual de mermas.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
