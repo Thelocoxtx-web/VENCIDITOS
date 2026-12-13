@@ -1,36 +1,52 @@
-# Venciditos 2.1 — conteo rápido local
+# Venciditos 2.2 — catálogo oficial precargado
 
-Aplicación PWA gratuita, sin servidor de datos ni cuenta de usuario. Cada Android conserva su propio inventario mensual. Mantiene el nombre y la versión de la base IndexedDB de las versiones 1 y 2.0.
+Esta actualización incorpora el catálogo entregado por el almacén en `CODIGOS DE LAYS 1.xlsx`: **62 productos y 62 códigos internos únicos**, distribuidos en 12 marcas/familias.
 
-## Actualizar sin perder datos
+## Qué se incorpora
 
-1. En cada celular, abre la versión actual y descarga una copia de seguridad JSON en **Resumen y Excel**. Guárdala fuera de la aplicación; el Excel no sirve como respaldo restaurable.
-2. Descomprime el ZIP y sube los diez archivos a la raíz del mismo repositorio GitHub VENCIDITOS: Code → Add file → Upload files → Commit changes. No subas la carpeta ZIP ni los respaldos o datos del almacén. `app-21.js` y `styles-21.css` son nuevos; puedes dejar los antiguos `app.js` y `styles.css` en el repositorio.
-3. Comprueba que el despliegue de Pages termine correctamente en Actions. Abre el mismo enlace con Internet. Cierra y vuelve a abrir la app; si aún aparece 2.0, vuelve a recargar. En PC puedes usar Ctrl+Shift+R. La versión aparece al pie de la página.
-4. No desinstales la app, no borres los datos del sitio ni cambies de dominio. Verifica el catálogo y los totales del mes anterior antes de empezar a contar. La nueva versión mantiene el almacenamiento anterior. Los respaldos con correcciones negativas requieren 2.1 o posterior.
+- Catálogo oficial precargado en `catalog.json`.
+- Búsqueda por código interno, marca, producto, gramaje y descripción original.
+- Códigos guardados como texto.
+- Diccionario de voz con equivalencias de marcas y comparación de nombres del catálogo.
+- Se conservan la descripción original y la notación de empaque del Excel.
+- Exportación Excel con código interno, marca, producto, gramaje, vencidos, rotos y total.
+- Migración que agrega los 62 productos sin borrar los productos personalizados ni movimientos históricos del dispositivo.
 
-## Conteo
+## Importante sobre cajas y paquetes
 
-- En la cabecera desplegable, selecciona el mes y escribe el responsable. Elige Vencidos o Rotos; la condición se conserva hasta que la cambies.
-- Busca por código interno, código de barras, marca, producto o gramaje. Una coincidencia única se selecciona automáticamente; si hay varias, elige el producto.
-- `+1`, `+5`, `+10` guardan unidades individuales directamente. `−1` guarda una corrección de una unidad, sin permitir un total negativo. El indicador de guardado informa si todavía hay operaciones pendientes: no cierres la app mientras está guardando. Las pulsaciones rápidas se procesan en orden. Si el equipo es compatible, una vibración breve confirma el guardado.
-- Los productos que ya contaste en el mes se muestran debajo, en orden de primera aparición para evitar que cambien de posición al pulsar. El `+1` de cada fila suma a ese producto y a la condición seleccionada. Toca el nombre para abrir su contador principal.
-- Despliega Cantidad manual, paquetes y cajas para registrar cantidades grandes o convertir presentaciones. Verifica los factores de conversión reales antes de usar paquetes o cajas. El valor provisional 1 no representa necesariamente la conversión real.
-- Deshacer último registro y Detalle de movimientos permiten corregir errores. Los movimientos eliminados no se conservan como auditoría; la corrección −1 sí queda en el detalle y Excel.
+El Excel original contiene dos columnas: `Codigos` y `Nombre producto:`. El gramaje está incluido en el texto del nombre; también aparecen notaciones como `210GX10X1`, `36GX6X10` y otras. El archivo no explica explícitamente qué representa cada multiplicador. Por seguridad, Venciditos conserva esa notación original, pero **no la convierte automáticamente en unidades por paquete o caja**. Las conversiones quedan en 1 y marcadas como no verificadas. El conteo individual (+1, +5, +10) sí está disponible. Para usar cajas/paquetes, editar el producto, ingresar factores confirmados físicamente y marcar la casilla de verificación.
 
-## Catálogo y voz
+## Cómo se actualiza sin perder datos
 
-- Los códigos internos y de barras son opcionales, se guardan como texto y no se permiten duplicados entre productos. Puedes añadir códigos a los productos existentes. Un código interno ya asignado a un producto con movimientos no puede cambiarse en esta versión, para conservar la identidad histórica.
-- Puedes editar el catálogo, importar .xlsx o .csv y descargar una plantilla con las nuevas columnas. Escribe códigos como texto en Excel para conservar ceros a la izquierda. Importar omite duplicados; no actualiza productos existentes. Para completar los códigos de un producto existente, edítalo. No se ha precargado el catálogo oficial porque aún no está disponible.
-- Diccionario local editable en Productos. Incluye equivalencias como likes, liques, leis y leys → lays; chitos → cheetos; cheestres → cheese tris. Las equivalencias son provisionales y se pueden ampliar. No se aplica coincidencia difusa que pueda escoger otro producto por error.
-- Ejemplos de comandos: `cinco likes clásicas de 39 gramos vencidas`, `código 00125, quince vencidos`, `código cero cero uno dos cinco, tres rotos`, `dos paquetes de Lays clásicas de 39 gramos`. Se valida un producto y una cantidad a la vez. Si no dices vencidos o rotos, se utiliza la condición seleccionada. Revisa la propuesta y pulsa Registrar cantidad: el dictado nunca guarda automáticamente. Los ejemplos son ficticios.
-- La voz depende de SpeechRecognition del navegador y puede requerir Internet y permiso de micrófono. El navegador podría usar un servicio externo de transcripción. Si no funciona, escribe el comando o usa el dictado del teclado Android.
-- Escanear utiliza la cámara y BarcodeDetector cuando está disponible. Si el navegador no admite esta API, utiliza la búsqueda manual por código. Solo identifica un producto con coincidencia exacta; no incrementa el contador automáticamente. No se ha probado con cámara real.
+1. En cada celular, abre Venciditos 2.1 y descarga una copia de seguridad JSON desde `Resumen y Excel`. Guarda el archivo fuera de la app.
+2. Descomprime este ZIP.
+3. En el repositorio GitHub `VENCIDITOS`, entra en **Add file → Upload files**.
+4. Sube los archivos de este ZIP directamente a la raíz del repositorio y confirma con **Commit changes**. Los archivos antiguos que ya no se usan pueden quedar en el repositorio, pero asegúrate de reemplazar `index.html` y `sw.js` y subir los nuevos `app-22.js`, `styles-22.css` y `catalog.json`.
+5. Espera que GitHub Pages termine el despliegue. Abre la app con Internet y recárgala. El pie debe mostrar `Versión 2.2 · Catálogo oficial`.
+6. No desinstales la app ni borres los datos del sitio. La primera apertura carga el catálogo y lo fusiona con los productos que ya existan en ese teléfono.
+7. Comprueba que el apartado Productos muestre 62 productos oficiales y que los registros de prueba anteriores sigan en el historial.
 
-## Reportes y respaldo
+## Cómo se integra el catálogo
 
-El Excel .xlsx conserva las hojas Resumen y Movimientos, incluye código interno, fórmulas, totales y correcciones. Los movimientos previos sin código recuperan el código del producto cuando se lo asignas. Cada celular mantiene datos independientes. Sigue disponible la copia y restauración JSON. No existe sincronización ni consolidación automática entre teléfonos. Guarda un respaldo regularmente.
+- Los códigos se limpian de espacios externos invisibles, se guardan como texto y se validan sin duplicados.
+- El gramaje se extrae del primer número seguido de G o GR en la descripción original.
+- Se normalizan las marcas para una visualización consistente (por ejemplo, LAYS → Lay's; CHIZITO/CHIZITOS → Chizitos).
+- Los nombres de variedad se separan del nombre de marca cuando están presentes. Si el Excel no especifica una variedad, se utiliza el nombre de la marca y se evita duplicarlo en pantalla.
+- La descripción original permanece guardada para auditoría y búsqueda.
+- Los productos existentes que coincidan con una ficha oficial se actualizan con su código sin cambiar el ID, por lo que sus movimientos anteriores conservan la relación histórica.
+- Productos personalizados adicionales se mantienen.
+- Si un código oficial entra en conflicto con otro producto ya registrado, no se sobrescribe; el conflicto se registra en consola para revisión.
 
-## Verificación de esta entrega
+## Diccionario y voz
 
-Se validó sintaxis JavaScript, búsqueda exacta por código, equivalencias, comandos escritos, procesamiento en cola mediante una base simulada, correcciones, bloqueo de saldos negativos y generación de un Excel leído con openpyxl (24 vencidos, 5 rotos, total 29; código 00125 conserva ceros). La prueba de navegación local con Chromium fue bloqueada por el entorno. Falta probar en Android: persistencia real IndexedDB, actualización desde 2.0, modo avión, importación de catálogo, micrófono, cámara y comodidad visual. Recomendación: utiliza un mes de prueba antes del inventario oficial.
+El dictado sigue dependiendo de la función SpeechRecognition del navegador y puede necesitar Internet. Venciditos normaliza errores comunes de marcas, compara el nombre dictado con el catálogo y prepara el registro para que la persona lo revise. No registra automáticamente por voz. Si hay ambigüedad, solicita más detalle o el código.
+
+Puedes añadir equivalencias desde `Productos → Diccionario de voz`, por ejemplo, cómo interpreta el micrófono una palabra y a qué marca o producto debe corregirse. Las equivalencias se guardan localmente en cada celular.
+
+## Visibilidad del catálogo
+
+El repositorio GitHub `VENCIDITOS` se configuró como público para publicar GitHub Pages sin mensualidad. Por tanto, si subes `catalog.json`, los 62 códigos internos y descripciones de producto también quedarán visibles públicamente. Si esos códigos son información confidencial del almacén, no publiques ese archivo: puedes usar el Excel de catálogo convertido e importarlo manualmente en cada celular para mantenerlo local.
+
+## Datos y privacidad
+
+Cada celular mantiene su propia base local. GitHub Pages solo publica los archivos de la aplicación y el catálogo estático; no recibe inventarios. No hay sincronización entre teléfonos en esta versión. Mantén copias JSON periódicas.

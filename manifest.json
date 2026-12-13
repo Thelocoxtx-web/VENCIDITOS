@@ -1,7 +1,7 @@
 {
-  "name": "Venciditos - Inventario de mermas",
+  "name": "Venciditos 2.2 - Catálogo oficial",
   "short_name": "Venciditos",
-  "description": "Inventario local de productos vencidos y rotos.",
+  "description": "Inventario local con catálogo oficial de 62 productos.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
