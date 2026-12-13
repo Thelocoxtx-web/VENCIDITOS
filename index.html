@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Venciditos 4.0.3: control simple y ordenado de productos vencidos y rotos.">
+  <meta name="description" content="Venciditos 4.0.4: inicio limpio y ordenado de productos vencidos y rotos.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles-310.css">
   <link rel="stylesheet" href="./styles-400.css">
-  <title>Venciditos 4.0.3 | Inventario de mermas</title>
+  <title>Venciditos 4.0.4 | Inventario de mermas</title>
 </head>
 <body>
   <header class="topbar">
@@ -30,7 +30,12 @@
       <button id="drawerClose" class="drawer-close" type="button" aria-label="Cerrar menú">×</button>
     </div>
     <nav class="drawer-nav" aria-label="Secciones">
-      <button class="drawer-link active" type="button" data-view="countView">
+      <button class="drawer-link active" type="button" data-view="homeView">
+        <span class="drawer-icon" aria-hidden="true">⌂</span>
+        <span class="drawer-link-copy"><strong>Inicio</strong><small>Resumen del inventario mensual</small></span>
+        <span class="drawer-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="drawer-link" type="button" data-view="countView">
         <span class="drawer-icon" aria-hidden="true">▦</span>
         <span class="drawer-link-copy"><strong>Conteo</strong><small>Registrar vencidos y rotos</small></span>
         <span class="drawer-arrow" aria-hidden="true">›</span>
@@ -56,10 +61,11 @@
         <span class="drawer-arrow" aria-hidden="true">›</span>
       </button>
     </nav>
-    <div class="drawer-footer">Inventario local · Versión 4.0.3</div>
+    <div class="drawer-footer">Inventario local · Versión 4.0.4</div>
   </aside>
   <select id="sectionSelect" class="hidden" aria-hidden="true" tabindex="-1">
-    <option value="countView" selected>Conteo</option>
+    <option value="homeView" selected>Inicio</option>
+    <option value="countView">Conteo</option>
     <option value="productsView">Catálogo</option>
     <option value="withdrawView">Retiros</option>
     <option value="reportView">Historial</option>
@@ -67,14 +73,14 @@
   </select>
 
   <main class="wrap">
-    <section class="intro">
-      <div>
-        <p class="eyebrow">ALMACÉN · CONTROL DE MERMAS</p>
-        <h1>Inventario mensual</h1>
-        <p class="muted">Registra, revisa y controla productos vencidos o dañados en un solo lugar.</p>
-      </div>
-    </section>
-
+    <section id="homeView" class="view active">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">ALMACÉN · CONTROL DE MERMAS</p>
+          <h1>Inventario mensual</h1>
+          <p class="muted">Consulta el resumen del inventario y usa el menú de tres rayitas para entrar a cada sección.</p>
+        </div>
+      </section>
 
     <section class="stats" aria-live="polite">
       <article class="stat stat-expired"><span>Vencidos</span><strong id="totalExpired">0</strong><small>unidades</small></article>
@@ -83,7 +89,29 @@
     </section>
 
     <div id="monthState" class="month-state" role="status">Mes abierto</div>
-    <section id="countView" class="view active">
+    </section>
+
+    <section id="inventorySettingsView" class="view">
+      <div class="section-heading">
+        <div><p class="eyebrow">CONFIGURACIÓN DEL INVENTARIO</p><h2>Mes y responsable</h2><p class="hint">Selecciona el periodo del inventario y escribe quién realiza el conteo.</p></div>
+      </div>
+      <details class="panel inventory-settings" open>
+        <summary>Configuración del periodo <span id="inventoryCaption"></span></summary>
+        <section class="inventory-bar">
+          <label class="field compact">
+            <span>Mes del inventario</span>
+            <input id="monthInput" type="month">
+          </label>
+          <label class="field compact">
+            <span>Responsable del conteo</span>
+            <input id="workerInput" type="text" maxlength="70" placeholder="Nombre de quien realiza el conteo" autocomplete="off">
+            <small class="hint">Escribe el nombre libremente; no necesitas registrar trabajadores.</small>
+          </label>
+        </section>
+      </details>
+    </section>
+
+    <section id="countView" class="view">
       <div class="panel form-panel count-simple" id="countForm">
         <div class="section-heading count-heading"><div><p class="eyebrow">REGISTRO RÁPIDO</p><h2>Nuevo conteo</h2><p class="hint">Selecciona el estado del producto y luego búscalo en el catálogo.</p></div></div>
         <div class="condition-toggle">
@@ -192,31 +220,7 @@
       <div class="warning"><strong>Importante:</strong> cada celular mantiene su propio inventario. Los datos no se comparten ni se sincronizan entre celulares en esta versión.</div>
     </section>
 
-    <section id="inventorySettingsView" class="view">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">CONFIGURACIÓN DEL INVENTARIO</p>
-          <h2>Mes y responsable</h2>
-          <p class="hint">Selecciona el periodo del inventario y escribe quién realiza el conteo.</p>
-        </div>
-      </div>
-      <details class="panel inventory-settings" open>
-        <summary>Mes y responsable <span id="inventoryCaption"></span></summary>
-        <section class="inventory-bar">
-          <label class="field compact">
-            <span>Mes del inventario</span>
-            <input id="monthInput" type="month">
-          </label>
-          <label class="field compact">
-            <span>Responsable del conteo</span>
-            <input id="workerInput" type="text" maxlength="70" placeholder="Nombre de quien realiza el conteo" autocomplete="off">
-            <small class="hint">Escribe el nombre libremente; no necesitas registrar trabajadores.</small>
-          </label>
-        </section>
-      </details>
-    </section>
-
-    <footer class="footer">Venciditos · Versión 4.0.3 · Inventario local</footer>
+    <footer class="footer">Venciditos · Versión 4.0.4 · Inventario local</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

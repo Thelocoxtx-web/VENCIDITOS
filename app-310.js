@@ -154,7 +154,7 @@ async function init() {
     bindEvents();
     renderAliases();
     const savedCondition=(await get("settings","condition"))?.value;if(conditions.includes(savedCondition))setCondition(savedCondition);
-    if(!$("#workerInput").value)$(".inventory-settings").open=true;
+    
     await refreshAll();
     await loadDraft();
     if(!catalogSeed.already && (catalogSeed.added||catalogSeed.updated)) showToast(`Catálogo oficial listo: 62 productos (${catalogSeed.added} nuevos, ${catalogSeed.updated} vinculados).`);
@@ -217,7 +217,7 @@ function bindEvents() {
       if (!sectionSelect) return;
       sectionSelect.value = button.dataset.view;
       sectionSelect.dispatchEvent(new Event("change", { bubbles: true }));
-      const activeView = $$(".view").find(view => view.classList.contains("active"))?.id || "countView";
+      const activeView = $$(".view").find(view => view.classList.contains("active"))?.id || "homeView";
       syncDrawerSelection(activeView);
       if (activeView === button.dataset.view) closeSectionDrawer();
     });
@@ -226,7 +226,7 @@ function bindEvents() {
   if (sectionSelect) {
     sectionSelect.addEventListener("change", () => {
       const nextView = sectionSelect.value;
-      const currentView = $$(".view").find(view => view.classList.contains("active"))?.id || "countView";
+      const currentView = $$(".view").find(view => view.classList.contains("active"))?.id || "homeView";
       if (nextView !== "countView" && !canLeaveDraft()) {
         sectionSelect.value = currentView;
         syncDrawerSelection(currentView);
@@ -238,7 +238,7 @@ function bindEvents() {
       if (["reportView", "withdrawView"].includes(nextView)) queue.then(refreshAll);
     });
   }
-  syncDrawerSelection($$(".view").find(view => view.classList.contains("active"))?.id || "countView");
+  syncDrawerSelection($$(".view").find(view => view.classList.contains("active"))?.id || "homeView");
   $("#monthInput").addEventListener("change", async e => {
     if(!canLeaveDraft()){e.target.value=activeMonth;return;}
     await queue;
