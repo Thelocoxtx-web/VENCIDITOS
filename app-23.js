@@ -188,7 +188,7 @@ function bindEvents() {
     if($("#productSearch").value.trim()) { suggestionsOpen=true; renderProductSelect(productsCache); }
   });
   $("#productSearch").addEventListener("keydown", handleProductSearchKeys);
-  $("#productSuggestions").addEventListener("pointerdown", e=>{if(e.target.closest("[data-suggestion-id]"))e.preventDefault();});
+  // No cancelar pointerdown: en algunos Android eso suprime el click táctil de las opciones.
   $("#productSuggestions").addEventListener("click", e=>{
     const option=e.target.closest("[data-suggestion-id]");
     if(option) chooseProduct(option.dataset.suggestionId);
