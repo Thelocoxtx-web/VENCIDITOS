@@ -1,4 +1,4 @@
-# Venciditos 4.0.1 — menú desplegable
+# Venciditos 4.0.2 — menú desplegable y letra más grande
 
 Esta actualización conserva el rediseño limpio de Venciditos 4.0 y cambia las pestañas visibles por un menú desplegable para navegar entre las cuatro secciones.
 
@@ -63,3 +63,7 @@ La actualización conserva el mismo origen y almacenamiento local del navegador;
 
 ## Versión 4.0.2 — Tipografía más legible
 Se aumentó moderadamente el tamaño de textos, etiquetas, botones, controles y elementos secundarios, con ajustes específicos para celulares. Se conserva la estructura y la funcionalidad de la versión 4.0.1.
+
+
+### Corrección de etiqueta de versión
+La etiqueta del pie de página y el nombre de la aplicación instalada muestran ahora 4.0.2. Se renovó la clave de caché del service worker y se deshabilitó la caché HTTP al comprobar actualizaciones del worker, para facilitar que el navegador adopte esta versión.

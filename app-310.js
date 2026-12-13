@@ -160,7 +160,7 @@ async function init() {
     if(!catalogSeed.already && (catalogSeed.added||catalogSeed.updated)) showToast(`Catálogo oficial listo: 62 productos (${catalogSeed.added} nuevos, ${catalogSeed.updated} vinculados).`);
     if(catalogSeed.skipped) console.warn(`${catalogSeed.skipped} productos del catálogo no se vincularon por conflicto de código.`);
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").then(r=>r.update()).catch(()=>{});
+      navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
     }
   } catch (error) {
     console.error(error);
